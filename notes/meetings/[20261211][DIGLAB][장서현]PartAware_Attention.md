@@ -14,7 +14,7 @@ CaliTex의 파트별로 self, cross attention 연결을 제한하는 방식만 �
 
 **치아에 잇몸색이 칠해지는 문제를, 재학습 없이 크게 줄임.**
 
-- **방법 (③+ 짝수)** : cross-attention에서 치아는 레퍼런스의 치아만, 잇몸은 잇몸만 참고하게 함. 또 짝수 번째 block(15개)에서는 이미지 전체를 요약한 토큰(CLS)도 참고하지 못하게 함
+- **방법** : cross-attention에서 치아는 레퍼런스의 치아만, 잇몸은 잇몸만 참고하게 함. 또 짝수 번째 block(15개)에서는 이미지 전체를 요약한 토큰(CLS)도 참고하지 못하게 함
 
 | | 지금의 TRELLIS.2 | **③+ 짝수** |
 | :-: | :-: | :-: |
@@ -47,7 +47,7 @@ CaliTex의 파트별로 self, cross attention 연결을 제한하는 방식만 �
 | ![치아 mesh](../../docs/assets/meetings/20261211/input_mesh.png) | ![vertex 라벨 mesh](../../docs/assets/meetings/20261211/input_mesh_label.png) | ![레퍼런스](../../docs/assets/meetings/20261211/input_reference.png) | ![라벨](../../docs/assets/meetings/20261211/input_seg.png) |
 | 텍스처를 입힐 형상 | 3D 토큰의 치아(노랑)/잇몸(빨강) 구분 | 색과 질감 | 이미지의 치아(노랑)/잇몸(빨강) 구분 |
 
-5장 결과는 모두 AKHIE0CJ mesh(약 72 × 50 × 19mm) 기준. 3D 토큰 한 칸은 약 1.1mm.
+아래 결과는 모두 AKHIE0CJ mesh(약 72 × 50 × 19mm) 기준. 3D 토큰 한 칸은 약 1.1mm.
 
 
 ## 3. 연결 규칙
@@ -135,8 +135,9 @@ Material DiT block 하나
 
 ![AKHIE0CJ](../../docs/assets/meetings/20261211/invasion_AKHIE0CJ.png)
 
+- ③은 치아 아래 끝이 잇몸처럼 붉어짐, ③+ 짝수는 끝까지 치아색 유지. 파랑은 "빨간 곳"이 아니라 치아 끝색보다 잇몸색에 더 가까운 곳 기준으로 측정
 - ③+의 얼룩이 사라지고, 침범(파랑)이 가장 적음
-- 어느 block에 거느냐가 중요 : 홀수 번째 block에 하면 실패 (이유는 모름)
+- 어느 block에 거느냐가 중요 : 홀수 번째 block에 하면 실패 (이유 불명확)
 
 ### 5-4. AKHIE0CJ mesh에 다른 레퍼런스 적용
 
