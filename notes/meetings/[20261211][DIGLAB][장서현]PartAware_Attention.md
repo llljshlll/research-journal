@@ -8,17 +8,17 @@
 | :-- | :-- |
 | Material DiT의 self-attention과 cross-attention에서 "볼 수 있는 대상" | 모델 가중치, 입력 mesh와 레퍼런스 이미지 |
 
-CaliTex의 PAA·CRA에서 **연결을 제한하는 방식**만 가져오고, CaliTex의 학습은 적용하지 않음.
+CaliTex의 파트별로 self, cross attention **연결을 제한하는 방식**만 가져오고, CaliTex의 학습은 적용하지 않음.
 
 ### 결론
 
 **치아에 잇몸색이 칠해지는 문제를, 재학습 없이 크게 줄임.**
 
-- **방법 (③+ 짝수)** : cross-attention에서 치아는 레퍼런스의 치아만, 잇몸은 잇몸만 참고하게 하고, 이미지 전체 요약 정보(CLS)는 모델의 절반 층에서 차단
+- **방법 (③+ 짝수)** : cross-attention에서 치아는 레퍼런스의 치아만, 잇몸은 잇몸만 참고하게 함. 또 짝수 번째 block(15개)에서는 이미지 전체를 요약한 토큰(CLS)도 참고하지 못하게 함
 
 | | 지금의 TRELLIS.2 | **③+ 짝수** |
 | :-: | :-: | :-: |
-| 경계 확대 | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_zoom.png" width="230"> |
+| 경계 확대(albedo) | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_zoom.png" width="230"> |
 | 관찰 | 치아에 붉은 기가 돌아 잇몸과 색 구분이 약함 | 치아가 상아색으로 나와 잇몸과 뚜렷이 갈림 |
 
 - 생성을 7번 반복해도 ③+ 짝수는 모두 치아와 잇몸이 갈림 (색조는 매번 조금씩 다름)
@@ -60,7 +60,7 @@ Material DiT block 하나
   ③ MLP
 ```
 
-**Self-attention 제한 : 3D 토큰끼리 제한**
+**Self-attention 제한 : 3D 토큰끼리 attention할 때 영역 제한**
 
 | 보는 토큰 | 볼 수 있는 토큰 |
 | :-- | :-- |
@@ -108,7 +108,7 @@ Material DiT block 하나
 |  | ① 적용 안 함 | ② Self만 | ③ Cross만 | ④ 둘 다 |
 | :-: | :-: | :-: | :-: | :-: |
 | PBR 영상 | <video src="https://github.com/user-attachments/assets/55fb5262-bf32-421c-a705-0fd6c9f8a373" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/3a34f7c0-bf04-4859-a025-ce7382d1aed0" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/e08825a9-e760-4b51-b54d-5e38432ba9bf" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/80e77a6f-a564-477e-9c41-feaa3b54e60e" width="230" controls loop muted preload="metadata"></video> |
-| 경계 확대<br>(base color) | <img src="../../docs/assets/meetings/20261211/off_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/self_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/cross_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/both_zoom.png" width="230"> |
+| 경계 확대<br>(albedo) | <img src="../../docs/assets/meetings/20261211/off_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/self_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/cross_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/both_zoom.png" width="230"> |
 
 - 네 조건 모두 치아에 잇몸색이 남아 있음
 - ③에서 치아 토큰 cross-attention의 63%가 CLS(register 4개 포함)로 감 → **CLS를 막아봄**
@@ -118,18 +118,17 @@ Material DiT block 하나
 |  | ①+ | ②+ | ③+ | ④+ |
 | :-: | :-: | :-: | :-: | :-: |
 | PBR 영상 | <video src="https://github.com/user-attachments/assets/699ccbe6-82d7-42c3-b0d8-fe0fb8623bef" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/279a56a0-e743-46e8-af29-2568d4e22be2" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b4304059-aa11-49a2-8acd-c87b09fbfe30" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/1d90f69c-2a49-44a0-b583-8195984dab36" width="230" controls loop muted preload="metadata"></video> |
-| 경계 확대<br>(base color) | <img src="../../docs/assets/meetings/20261211/off_nocls_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/self_nocls_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/cross_nocls_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/both_nocls_zoom.png" width="230"> |
+| 경계 확대<br>(albedo) | <img src="../../docs/assets/meetings/20261211/off_nocls_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/self_nocls_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/cross_nocls_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/both_nocls_zoom.png" width="230"> |
 
 - ①+, ②+ : 치아가 여전히 잇몸색 → cross 제한 없이 CLS만 막아서는 안 됨
-- ③+, ④+ : 치아가 밝아져 잇몸과 뚜렷이 갈림
-- 대신 치아와 잇몸에 얼룩이 생김
+- ③+, ④+ : 치아가 밝아져 잇몸과 뚜렷이 갈림 하지만, 치아와 잇몸에 얼룩이 생김
 
 ### 5-3. CLS를 짝수 번째 block에만 (③+ 짝수) → 얼룩 없이 침범 감소
 
 |  | ① 적용 안 함 | ③+ | **③+ 짝수** |
 | :-: | :-: | :-: | :-: |
 | PBR 영상 | <video src="https://github.com/user-attachments/assets/55fb5262-bf32-421c-a705-0fd6c9f8a373" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b4304059-aa11-49a2-8acd-c87b09fbfe30" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/4a85bbb8-8aad-480b-b60a-32f536dc9530" width="230" controls loop muted preload="metadata"></video> |
-| 경계 확대<br>(base color) | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_all_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_zoom.png" width="230"> |
+| 경계 확대<br>(albedo) | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_all_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_zoom.png" width="230"> |
 
 **어디가 침범인지** : 왼쪽부터 ①, ③, ③+, ③+ 짝수. 위 : 생성 결과 / 아래 : 파랑 = 침범
 
@@ -150,7 +149,7 @@ Material DiT block 하나
 |  | AKHIE0CJ 레퍼런스<br>① | AKHIE0CJ 레퍼런스<br>③+ 짝수 | CX7JD1LO 레퍼런스<br>① | CX7JD1LO 레퍼런스<br>③+ 짝수 |
 | :-: | :-: | :-: | :-: | :-: |
 | PBR 영상 | <video src="https://github.com/user-attachments/assets/55fb5262-bf32-421c-a705-0fd6c9f8a373" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/4a85bbb8-8aad-480b-b60a-32f536dc9530" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/725cc7e9-31c5-4f2a-8e2d-02aa8028fe17" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/40bc5a52-f157-45f6-bf53-c645b42a3d0f" width="230" controls loop muted preload="metadata"></video> |
-| 경계 확대<br>(base color) | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_cxref_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_cxref_zoom.png" width="230"> |
+| 경계 확대<br>(albedo) | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_cxref_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_cxref_zoom.png" width="230"> |
 
 - ① : CX7JD1LO를 줘도 치아가 붉게 나옴
 - ③+ 짝수 : 치아가 밝아지고 잇몸과 뚜렷이 갈림. 잇몸은 레퍼런스보다 진한 붉은색
@@ -224,15 +223,13 @@ Material DiT block 하나
 ## 6. 알아둘 점
 - self attention 제한이 안좋게 나오는 이유는 제한을 두고 학습한 적이 없어서일 확률 높음
 - 레퍼런스로 쓴 CaliTex 효과는 학습과 함께 확인된 것, 해당 실험에서는 학습 없이 attention만 수정하여 진행
-- 경계부근은 치아와 잇몸 전체를 보므로, 경계 위치를 100퍼센트 세밀히는 제어하지 못함. 그래도 육안으로 봤을 때 차이 안나는 수준까지는 제어 가능
-
-**결과를 읽을 때**
+- 경계부근은 치아와 잇몸 전체를 보므로, 경계 위치를 100퍼센트 세밀히는 제어하지 못함. ③+ 짝수에서 색이 바뀌는 위치는 라벨 경계에서 치아 쪽으로 평균 0.24mm (①은 0.55mm)
 - 침범 면적은 치아 끝 색을 기준으로 해서, 치아 전체가 붉은 경우는 못 잡음 → 색 오차와 함께 봐야 함
-- ③+ 짝수는 seed 조합을 보고 고른 것.
+- 잇몸의 음영이 밋밋해졌는데, 이를 해결하기 위해 CLS를 치아토큰만 제한하는 방식 검토중
 
 **지표 정한 방법**
 
-3D mesh 표면에 점 100만 개를 고르게 뿌리고, 각 점의 색(조명 없는 base color)을 읽어서 잼. 어느 점이 치아이고 잇몸인지는 vertex 라벨로 알 수 있음. 네 지표 모두 **낮을수록 좋음**.
+3D mesh 표면에 점 100만 개를 고르게 뿌리고, 각 점의 색(조명 없는 albedo)을 읽어서 잼. 어느 점이 치아이고 잇몸인지는 vertex 라벨로 알 수 있음. 네 지표 모두 **낮을수록 좋음**.
 
 **① 침범 면적 : 치아 표면 중 얼마나가 잇몸색이 되었나**
 
@@ -249,7 +246,6 @@ Material DiT block 하나
 4. 침범 면적 = 치아 점 중 잇몸색 쪽으로 판정된 비율
 
 - 예 : 26.8%면 치아 표면의 약 1/4이 잇몸색에 더 가까움 (5-3 그림의 파란 부분)
-- 레퍼런스 색을 기준으로 쓰지 않은 이유 : 레퍼런스는 조명이 있는 이미지라 조명 없는 생성색과 바로 비교하기 어려움
 
 **② 색 오차 : 레퍼런스와 색이 얼마나 다른가**
 
