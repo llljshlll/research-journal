@@ -8,7 +8,7 @@
 | :-- | :-- |
 | Material DiT의 self-attention과 cross-attention에서 "볼 수 있는 대상" | 모델 가중치, 입력 mesh와 레퍼런스 이미지 |
 
-CaliTex의 파트별로 self, cross attention **연결을 제한하는 방식**만 가져오고, CaliTex의 학습은 적용하지 않음.
+CaliTex의 파트별로 self, cross attention 연결을 제한하는 방식만 가져오고, CaliTex의 학습은 적용하지 않음.
 
 ### 결론
 
@@ -18,6 +18,7 @@ CaliTex의 파트별로 self, cross attention **연결을 제한하는 방식**�
 
 | | 지금의 TRELLIS.2 | **③+ 짝수** |
 | :-: | :-: | :-: |
+| PBR 영상 | <video src="https://github.com/user-attachments/assets/55fb5262-bf32-421c-a705-0fd6c9f8a373" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/4a85bbb8-8aad-480b-b60a-32f536dc9530" width="230" controls loop muted preload="metadata"></video> |
 | 경계 확대(albedo) | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_zoom.png" width="230"> |
 | 관찰 | 치아에 붉은 기가 돌아 잇몸과 색 구분이 약함 | 치아가 상아색으로 나와 잇몸과 뚜렷이 갈림 |
 
@@ -46,7 +47,7 @@ CaliTex의 파트별로 self, cross attention **연결을 제한하는 방식**�
 | ![치아 mesh](../../docs/assets/meetings/20261211/input_mesh.png) | ![vertex 라벨 mesh](../../docs/assets/meetings/20261211/input_mesh_label.png) | ![레퍼런스](../../docs/assets/meetings/20261211/input_reference.png) | ![라벨](../../docs/assets/meetings/20261211/input_seg.png) |
 | 텍스처를 입힐 형상 | 3D 토큰의 치아(노랑)/잇몸(빨강) 구분 | 색과 질감 | 이미지의 치아(노랑)/잇몸(빨강) 구분 |
 
-5장 결과는 모두 AKHIE0CJ mesh 기준.
+5장 결과는 모두 AKHIE0CJ mesh(약 72 × 50 × 19mm) 기준. 3D 토큰 한 칸은 약 1.1mm.
 
 
 ## 3. 연결 규칙
