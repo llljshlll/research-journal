@@ -20,10 +20,10 @@ CaliTex의 파트별로 self, cross attention 연결을 제한하는 방식만 �
 | :-: | :-: | :-: |
 | PBR 영상 | <video src="https://github.com/user-attachments/assets/55fb5262-bf32-421c-a705-0fd6c9f8a373" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/4a85bbb8-8aad-480b-b60a-32f536dc9530" width="230" controls loop muted preload="metadata"></video> |
 | 경계 확대(albedo) | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_c0_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/block_AKHIE0CJ_even15_zoom.png" width="230"> |
-| 관찰 | 치아에 붉은 기가 돌아 잇몸과 색 구분이 약함 | 치아가 상아색으로 나와 잇몸과 뚜렷이 갈림 |
+| 관찰(albedo) | 치아에 붉은 기가 돌아 잇몸과 색 구분이 약함 | 치아가 상아색으로 나와 잇몸과 뚜렷이 갈림 |
 
 - 생성을 7번 반복해도 ③+ 짝수는 모두 치아와 잇몸이 갈림 (색조는 매번 조금씩 다름)
-- 한계 : 잇몸의 음영이 밋밋해짐. mesh 1개(AKHIE0CJ) 기준  
+- 한계 : albedo에서는 잇몸의 색 변화가 밋밋해짐 (PBR에서는 티가 덜 남), mesh 1개(AKHIE0CJ) 기준  
 
 **CLS** : DINOv3는 이미지를 16×16 픽셀 패치로 잘라 패치마다 토큰을 만들고, 앞에 패치와 무관한 CLS 토큰을 붙임. CLS는 모든 패치를 참고해 이미지 전체를 요약한 대표값. Cross-attention에서 3D 토큰은 패치와 함께 CLS도 참고함.
 
