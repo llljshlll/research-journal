@@ -111,8 +111,7 @@ Material DiT block 하나
 | PBR 영상 | <video src="https://github.com/user-attachments/assets/55fb5262-bf32-421c-a705-0fd6c9f8a373" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/3a34f7c0-bf04-4859-a025-ce7382d1aed0" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/e08825a9-e760-4b51-b54d-5e38432ba9bf" width="230" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/80e77a6f-a564-477e-9c41-feaa3b54e60e" width="230" controls loop muted preload="metadata"></video> |
 | 경계 확대<br>(albedo) | <img src="../../docs/assets/meetings/20261211/off_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/self_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/cross_zoom.png" width="230"> | <img src="../../docs/assets/meetings/20261211/both_zoom.png" width="230"> |
 
-- 네 조건 모두 치아에 잇몸색이 남아 있음
-- ③에서 치아 토큰 cross-attention의 63%가 CLS(register 4개 포함)로 감 → **CLS를 막아봄**
+- 네 조건 모두 치아에 잇몸색이 남아 있음 → **CLS를 막아봄**
 
 ### 5-2. CLS 차단 (①+~④+) → ③+, ④+는 경계가 뚜렷, 얼룩은 남음
 
