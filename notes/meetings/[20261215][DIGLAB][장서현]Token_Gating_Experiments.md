@@ -87,37 +87,37 @@
 
 ### 2-3. 생성 결과 (seed 42)
 
-수치는 7 seed 평균, 영상은 seed 42 하나. 5개 조건(③, 16번, 28번, 16+28번, 짝수 15개) 전부를 PBR로 렌더(레퍼런스 시점에서 시작하는 360° 회전).
+수치는 7 seed 평균, 영상은 seed 42 하나. 5개 조건(③, 16번, 28번, 16+28번, 짝수 15개) 전부를 PBR로 렌더.
 
 **B5GFZIRW** (lower : 침범 ③ 17.6% → 16+28번 7.5%, 짝수 15개 6.3%)
 
-| | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
+| 레퍼런스 | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="https://github.com/user-attachments/assets/dc3325c0-b0c8-4588-b9e5-c1218ce37b71" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/20b9807c-9791-4d03-8291-3ec7c957c355" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/97aa4af7-8197-4a0d-ba6c-f34a37be83db" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/5f7c7968-8dcd-47e4-ad3b-af79e1ffe5fd" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/96624d4e-5298-4a64-abfc-7035028de16c" width="190" controls loop muted preload="metadata"></video> |
+| <img src="../../docs/assets/meetings/20261215/tg1_B5GFZIRW_ref.png" width="190"> | <video src="https://github.com/user-attachments/assets/dc3325c0-b0c8-4588-b9e5-c1218ce37b71" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/20b9807c-9791-4d03-8291-3ec7c957c355" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/97aa4af7-8197-4a0d-ba6c-f34a37be83db" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/5f7c7968-8dcd-47e4-ad3b-af79e1ffe5fd" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/96624d4e-5298-4a64-abfc-7035028de16c" width="190" controls loop muted preload="metadata"></video> |
 
 **FJPU30RL** (lower : 짝수 15개만 ③보다 침범 증가 (9.4 → 10.3%))
 
-| | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
+| 레퍼런스 | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="https://github.com/user-attachments/assets/726fecc6-7142-49ad-9189-4a49bf1ff0d9" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/6e4f39b5-9e9e-43d7-be71-bf370e0e9810" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/29ce59fd-6ec3-468f-9cf4-f3750fa89f13" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/d475d40d-02ec-49e0-b5a4-803016df0eb2" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/183c3eaa-0232-4ac0-8656-7ee5d7e805c3" width="190" controls loop muted preload="metadata"></video> |
+| <img src="../../docs/assets/meetings/20261215/tg1_FJPU30RL_ref.png" width="190"> | <video src="https://github.com/user-attachments/assets/726fecc6-7142-49ad-9189-4a49bf1ff0d9" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/6e4f39b5-9e9e-43d7-be71-bf370e0e9810" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/29ce59fd-6ec3-468f-9cf4-f3750fa89f13" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/d475d40d-02ec-49e0-b5a4-803016df0eb2" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/183c3eaa-0232-4ac0-8656-7ee5d7e805c3" width="190" controls loop muted preload="metadata"></video> |
 
 **0IU0UV8E** (upper : 침범 ③ 9.9% → 16+28번 6.5%, 짝수 9.0%)
 
-| | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
+| 레퍼런스 | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="https://github.com/user-attachments/assets/c0775597-67ff-4a3e-9183-3a6b612b0118" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b752fc14-7974-4232-8d2c-3fe546a99b25" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/26848efd-8374-4948-9f70-cd9b4a3e9734" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/f0d4a290-67df-408f-b3d9-75e001118d35" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/5e7334bd-eb4c-4243-a0d0-f3f03a0eeedb" width="190" controls loop muted preload="metadata"></video> |
+| <img src="../../docs/assets/meetings/20261215/tg1_0IU0UV8E_ref.png" width="190"> | <video src="https://github.com/user-attachments/assets/c0775597-67ff-4a3e-9183-3a6b612b0118" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b752fc14-7974-4232-8d2c-3fe546a99b25" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/26848efd-8374-4948-9f70-cd9b4a3e9734" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/f0d4a290-67df-408f-b3d9-75e001118d35" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/5e7334bd-eb4c-4243-a0d0-f3f03a0eeedb" width="190" controls loop muted preload="metadata"></video> |
 
 **4J24X0ES** (upper : 침범 ③ 10.5% → 16+28번 6.8%, 짝수 8.8%)
 
-| | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
+| 레퍼런스 | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="https://github.com/user-attachments/assets/d594fbc8-60b2-4a9e-a964-939df4c2085d" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b524467e-c922-4e27-b46d-8ff26d581c45" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/815be8e8-59bf-428d-bb42-ca83a85abacd" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/02db5d22-6bff-4f68-8406-ae5e6c38f226" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/2d033f57-a91d-4a21-9df8-fdf5adfdbfb9" width="190" controls loop muted preload="metadata"></video> |
+| <img src="../../docs/assets/meetings/20261215/tg1_4J24X0ES_ref.png" width="190"> | <video src="https://github.com/user-attachments/assets/d594fbc8-60b2-4a9e-a964-939df4c2085d" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b524467e-c922-4e27-b46d-8ff26d581c45" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/815be8e8-59bf-428d-bb42-ca83a85abacd" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/02db5d22-6bff-4f68-8406-ae5e6c38f226" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/2d033f57-a91d-4a21-9df8-fdf5adfdbfb9" width="190" controls loop muted preload="metadata"></video> |
 
 **3EU06ZN9** (upper : 침범 ③ 10.2% → 16+28번 6.3%, 짝수 7.8%)
 
-| | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
+| 레퍼런스 | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="https://github.com/user-attachments/assets/84ad9da1-45a4-4660-b672-79a671964e13" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/722077e5-5f90-4fc9-85c6-af28d3753419" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/cfbef96a-3993-4ea7-ae60-5d6f5ec1f259" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/54588311-f7bc-4073-966a-b3bf3d060684" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/9cda7131-c759-46d9-8bbe-dc2955685d82" width="190" controls loop muted preload="metadata"></video> |
+| <img src="../../docs/assets/meetings/20261215/tg1_3EU06ZN9_ref.png" width="190"> | <video src="https://github.com/user-attachments/assets/84ad9da1-45a4-4660-b672-79a671964e13" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/722077e5-5f90-4fc9-85c6-af28d3753419" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/cfbef96a-3993-4ea7-ae60-5d6f5ec1f259" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/54588311-f7bc-4073-966a-b3bf3d060684" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/9cda7131-c759-46d9-8bbe-dc2955685d82" width="190" controls loop muted preload="metadata"></video> |
 
 ### 2-4. 해석
 
@@ -237,7 +237,7 @@ Reg2의 원래 attention 가중치를 a라 하면 `O_V = O − a·V₂`, `O_L = 
 
 ### 4-1. 설정
 
-12/14 노트의 "전역 토큰 5개 중 무엇을 막아야 하는가"(A~F)를 짝수 15개 대신 **16번 / 28번 / 16+28번**에서 반복. ③은 30개 block 전부, 토큰 차단은 지정한 block에서만. A(차단 없음)는 block과 무관하므로 실험 2의 기준(g = 1)을 사용. B~F 5종 × block 3종 = 15조건 × seed 7개 = 105회.
+12/14 노트의 "전역 토큰 5개 중 무엇을 막아야 하는가"(A-F)를 짝수 15개 대신 **16번 / 28번 / 16+28번**에서 반복. ③은 30개 block 전부, 토큰 차단은 지정한 block에서만. A(차단 없음)는 block과 무관하므로 실험 2의 기준(g = 1)을 사용. B-F 5종 × block 3종 = 15조건 × seed 7개 = 105회.
 
 | | 차단 토큰 (cond index) |
 | :-: | :-- |
@@ -362,11 +362,11 @@ Reg2의 원래 attention 가중치를 a라 하면 `O_V = O − a·V₂`, `O_L = 
 | (참고) 16+28번 (실험 3 D) | 2 | 0/7 | 11.0% | 19.0 | 11.9 | 1.11 | 0.63 |
 
 - 14~28번의 ③ 대비 seed 쌍 비교(낮은 seed 수 / 7) : 침범 7, 치아 색 7, 잇몸 색 6, 치아 얼룩 7, 잇몸 얼룩 7
-- 실패한 조건의 침범은 34~45%로 노이즈 영역이고 표면 색 대비는 ③ 20.2 → 7.1~7.3(0~12번 7.3, 13개 7.1)으로 사라짐(실패 판정 기준은 얼룩)
+- 실패한 조건의 침범은 34-45%로 노이즈 영역이고 표면 색 대비는 ③ 20.2 → 7.1-7.3(0~12번 7.3, 13개 7.1)으로 사라짐(실패 판정 기준은 얼룩)
 
 ### 5-3. 생성 결과 (seed 42)
 
-그림 : 행 = 교합면 / 앞니 경계 확대 / 어금니 경계 확대 (albedo), 열 = 레퍼런스, ③, 짝수 0~12번, 14~28번, 16·28번 제외 13개, 짝수 15개. 영상은 같은 조건 전부(③과 짝수 15개는 실험 2의 영상 재사용).
+그림 : 행 = 교합면 / 앞니 경계 확대 / 어금니 경계 확대 (albedo), 열 = 레퍼런스, ③, 짝수 0-12번, 14~28번, 16·28번 제외 13개, 짝수 15개. 영상은 같은 조건 전부(③과 짝수 15개는 실험 2의 영상 재사용).
 
 | | ③ (차단 없음) | 짝수 0~12번 (실패) | 짝수 14~28번 | 16·28번 제외 13개 (실패) | 짝수 15개 (실패) |
 | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -384,5 +384,5 @@ Reg2의 원래 attention 가중치를 a라 하면 `O_V = O − a·V₂`, `O_L = 
 ### 5-5. 참고
 
 - mesh 1개(AKHIE0CJ), seed 7개.
-- 0~12번 7개 중 어느 block이 결정적인지(단일 block인지 누적인지) 미확인. 더 좁히지 않음
+- 짝수 0~12번 7개 중 어느 block이 결정적인지(단일 block인지 누적인지) 미확인. 더 좁히지 않음
 - B(value gating)의 실패가 같은 block에서 오는지는 미확인(실험 4는 D = A g = 0 대상으로만 진행)
