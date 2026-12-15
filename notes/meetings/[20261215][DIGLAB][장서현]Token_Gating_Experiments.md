@@ -5,7 +5,7 @@
 
 | 실험 | 내용 | 핵심 결과 |
 | :-- | :-- | :-- |
-| 1 | 차단 block 비교 (없음 / 16 / 28 / 16+28 / 짝수 15개), 새 메쉬 5개 | 16+28번이 5개 mesh에서 모두 침범 감소 (11.5 → 6.7%). 실패 0회 |
+| 1 | 차단 block 비교 (없음 / 16 / 28 / 16+28 / 짝수 15개), 새 mesh 5개 | 16+28번이 5개 mesh에서 모두 침범 감소 (11.5 → 6.7%). 실패 0회 |
 | 2 | Register 2 조절 A~E, AKHIE0CJ | 첫 실패 구간 A : g 0.1 → 0.01, B : 0.5 → 0.25. C~E는 g = 0에서도 정상(0/7)이고 원래(g = 1) 결과와 지표 차이가 거의 없음(침범 0.15%p, 치아 색 0.02, 얼룩 0.008 이하) |
 | 3 | 토큰 5종 × block 3종, AKHIE0CJ | 실패 0회(짝수 15개에서 깨지던 "세 번째만"도 16 / 28 / 16+28번에서는 정상). 16번 → 침범, 28번 → 색(세 번째를 뺀 register에서 발생). 16+28번 F가 침범 최저(6.2%) |
 | 4 | 세 번째만 차단(D)을 짝수 block 부분집합에 적용(어느 블록에서 붕괴하는지 보기 위함), AKHIE0CJ | 붕괴는 **짝수 0~12번**에서 발생(7/7 실패). 14~28번만 차단시 정상(0/7)이고 16·28번을 빼도 붕괴 |
@@ -20,22 +20,24 @@
 
 ---
 
-## 2. 실험 1: 차단 block 비교 (새 메쉬 5개)
+## 2. 실험 1: 차단 block 비교 (새 mesh 5개)
 
 ### 2-1. 설정
 
-| 메쉬 | 사진 | 턱 | 3D 토큰 | 치아 | 잇몸 | 경계 | 치아 vertex 비율 |
-| :-: | :-: | :-: | --: | --: | --: | --: | --: |
-| 0IU0UV8E | <img src="../../docs/assets/meetings/20261215/tg1_0IU0UV8E_mesh.png" width="200"> | upper | 9,036 | 873 | 7,994 | 169 | 35.5% |
-| 4J24X0ES | <img src="../../docs/assets/meetings/20261215/tg1_4J24X0ES_mesh.png" width="200"> | upper | 5,114 | 1,762 | 3,053 | 299 | 46.4% |
-| B5GFZIRW | <img src="../../docs/assets/meetings/20261215/tg1_B5GFZIRW_mesh.png" width="200"> | lower | 4,187 | 1,716 | 2,188 | 283 | 50.9% |
-| 3EU06ZN9 | <img src="../../docs/assets/meetings/20261215/tg1_3EU06ZN9_mesh.png" width="200"> | upper | 8,283 | 2,962 | 4,973 | 348 | 50.0% |
-| FJPU30RL | <img src="../../docs/assets/meetings/20261215/tg1_FJPU30RL_mesh.png" width="200"> | lower | 6,457 | 830 | 5,421 | 206 | 56.1% |
+| | 0IU0UV8E | 4J24X0ES | B5GFZIRW | 3EU06ZN9 | FJPU30RL |
+| :-- | :-: | :-: | :-: | :-: | :-: |
+| 사진 | <img src="../../docs/assets/meetings/20261215/tg1_0IU0UV8E_mesh.png" width="200"> | <img src="../../docs/assets/meetings/20261215/tg1_4J24X0ES_mesh.png" width="200"> | <img src="../../docs/assets/meetings/20261215/tg1_B5GFZIRW_mesh.png" width="200"> | <img src="../../docs/assets/meetings/20261215/tg1_3EU06ZN9_mesh.png" width="200"> | <img src="../../docs/assets/meetings/20261215/tg1_FJPU30RL_mesh.png" width="200"> |
+| 턱 | upper | upper | lower | upper | lower |
+| 3D 토큰 | 9,036 | 5,114 | 4,187 | 8,283 | 6,457 |
+| 치아 토큰 | 873 | 1,762 | 1,716 | 2,962 | 830 |
+| 잇몸 토큰 | 7,994 | 3,053 | 2,188 | 4,973 | 5,421 |
+| 경계 토큰 | 169 | 299 | 283 | 348 | 206 |
+| 치아 vertex 비율 | 35.5% | 46.4% | 50.9% | 50.0% | 56.1% |
 
 (참고 AKHIE0CJ : 4,742 토큰, 1,726 / 2,711 / 305)
 
 
-### 2-2. 결과 (7 seed 평균, 실패 0/7 : 25개 메쉬 × 조건 전부)
+### 2-2. 결과 (7 seed 평균, 실패 0/7 : 25개 mesh × 조건 전부)
 
 | 지표 | 조건 | 0IU0UV8E | 4J24X0ES | B5GFZIRW | 3EU06ZN9 | FJPU30RL | 평균 |
 | :-- | :-- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -62,7 +64,7 @@
 
 잇몸 얼룩 평균 1.07 / 0.90 / 1.18 / 0.99 / 0.79, 경계 전환 폭 1.3 / 1.1 / 1.4 / 1.1 / 1.2mm (조건 순서는 위와 같음).
 
-**seed 단위 비교** (메쉬 5개 × seed 7개 = 35쌍, 같은 메쉬·seed의 ③ 대비, 낮은 쌍의 수)
+**seed 단위 비교** (mesh 5개 × seed 7개 = 35쌍, 같은 mesh·seed의 ③ 대비, 낮은 쌍의 수)
 
 | 조건 | 침범 | 치아 색 | 잇몸 색 | 치아 얼룩 |
 | :-- | :-: | :-: | :-: | :-: |
@@ -91,45 +93,45 @@
 
 | | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="../../docs/assets/meetings/20261215/tg1_B5GFZIRW_none.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_B5GFZIRW_b16.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_B5GFZIRW_b28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_B5GFZIRW_b16_28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_B5GFZIRW_even15.mp4" width="190" controls loop muted preload="metadata"></video> |
+| PBR 영상 | <video src="https://github.com/user-attachments/assets/dc3325c0-b0c8-4588-b9e5-c1218ce37b71" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/20b9807c-9791-4d03-8291-3ec7c957c355" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/97aa4af7-8197-4a0d-ba6c-f34a37be83db" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/5f7c7968-8dcd-47e4-ad3b-af79e1ffe5fd" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/96624d4e-5298-4a64-abfc-7035028de16c" width="190" controls loop muted preload="metadata"></video> |
 
 **FJPU30RL** (lower : 짝수 15개만 ③보다 침범 증가 (9.4 → 10.3%))
 
 | | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="../../docs/assets/meetings/20261215/tg1_FJPU30RL_none.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_FJPU30RL_b16.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_FJPU30RL_b28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_FJPU30RL_b16_28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_FJPU30RL_even15.mp4" width="190" controls loop muted preload="metadata"></video> |
+| PBR 영상 | <video src="https://github.com/user-attachments/assets/726fecc6-7142-49ad-9189-4a49bf1ff0d9" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/6e4f39b5-9e9e-43d7-be71-bf370e0e9810" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/29ce59fd-6ec3-468f-9cf4-f3750fa89f13" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/d475d40d-02ec-49e0-b5a4-803016df0eb2" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/183c3eaa-0232-4ac0-8656-7ee5d7e805c3" width="190" controls loop muted preload="metadata"></video> |
 
 **0IU0UV8E** (upper : 침범 ③ 9.9% → 16+28번 6.5%, 짝수 9.0%)
 
 | | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="../../docs/assets/meetings/20261215/tg1_0IU0UV8E_none.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_0IU0UV8E_b16.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_0IU0UV8E_b28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_0IU0UV8E_b16_28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_0IU0UV8E_even15.mp4" width="190" controls loop muted preload="metadata"></video> |
+| PBR 영상 | <video src="https://github.com/user-attachments/assets/c0775597-67ff-4a3e-9183-3a6b612b0118" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b752fc14-7974-4232-8d2c-3fe546a99b25" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/26848efd-8374-4948-9f70-cd9b4a3e9734" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/f0d4a290-67df-408f-b3d9-75e001118d35" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/5e7334bd-eb4c-4243-a0d0-f3f03a0eeedb" width="190" controls loop muted preload="metadata"></video> |
 
 **4J24X0ES** (upper : 침범 ③ 10.5% → 16+28번 6.8%, 짝수 8.8%)
 
 | | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="../../docs/assets/meetings/20261215/tg1_4J24X0ES_none.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_4J24X0ES_b16.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_4J24X0ES_b28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_4J24X0ES_b16_28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_4J24X0ES_even15.mp4" width="190" controls loop muted preload="metadata"></video> |
+| PBR 영상 | <video src="https://github.com/user-attachments/assets/d594fbc8-60b2-4a9e-a964-939df4c2085d" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b524467e-c922-4e27-b46d-8ff26d581c45" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/815be8e8-59bf-428d-bb42-ca83a85abacd" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/02db5d22-6bff-4f68-8406-ae5e6c38f226" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/2d033f57-a91d-4a21-9df8-fdf5adfdbfb9" width="190" controls loop muted preload="metadata"></video> |
 
 **3EU06ZN9** (upper : 침범 ③ 10.2% → 16+28번 6.3%, 짝수 7.8%)
 
 | | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="../../docs/assets/meetings/20261215/tg1_3EU06ZN9_none.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_3EU06ZN9_b16.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_3EU06ZN9_b28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_3EU06ZN9_b16_28.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg1_3EU06ZN9_even15.mp4" width="190" controls loop muted preload="metadata"></video> |
+| PBR 영상 | <video src="https://github.com/user-attachments/assets/84ad9da1-45a4-4660-b672-79a671964e13" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/722077e5-5f90-4fc9-85c6-af28d3753419" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/cfbef96a-3993-4ea7-ae60-5d6f5ec1f259" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/54588311-f7bc-4073-966a-b3bf3d060684" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/9cda7131-c759-46d9-8bbe-dc2955685d82" width="190" controls loop muted preload="metadata"></video> |
 
 ### 2-4. 해석
 
-1. **16번 → 침범, 28번 → 색** : 16번은 침범 -2.4 ~ -7.4%p(35/35 seed)이고 치아 색은 -0.3 ~ +1.0으로 거의 불변, 잇몸 색은 +0.2 ~ +1.9로 오히려 악화. 28번은 치아 색 -3.4 ~ -6.4, 잇몸 색 -3.8 ~ -4.8(5/5 메쉬)이고 침범 -0.9 ~ -5.2%p로 작음
+1. **16번 → 침범, 28번 → 색** : 16번은 침범 -2.4 ~ -7.4%p(35/35 seed)이고 치아 색은 -0.3 ~ +1.0으로 거의 불변, 잇몸 색은 +0.2 ~ +1.9로 오히려 악화. 28번은 치아 색 -3.4 ~ -6.4, 잇몸 색 -3.8 ~ -4.8(5/5 mesh)이고 침범 -0.9 ~ -5.2%p로 작음
 2. **16+28번은 두 효과가 합쳐짐** : 침범은 16번 단독 수준(6.7 ↔ 7.7%), 색은 28번 단독 수준(치아 11.3 ↔ 10.6). ③ 대비 개선은 침범 35/35, 치아 색 33/35, 잇몸 색 34/35 seed
-3. **짝수 15개는 메쉬 의존적** : 얼룩은 5/5 메쉬에서 최저, 치아 색은 평균 최저(9.8)이고 35/35 seed에서 ③보다 낮음. 침범은 B5GFZIRW에서 최대 감소(17.6 → 6.3%)하나 FJPU30RL에서는 7 seed 중 5개에서 ③보다 악화(예 : seed 4 5.8 → 11.5%). 그림상 B5GFZIRW, FJPU30RL에서 잇몸 채도와 치아-잇몸 대비가 약해져 전체가 옅어짐. 표면 색 대비(치아 끝 색과 먼 잇몸 색의 ΔE) 5개 메쉬 평균은 ③ 24.7, 16번 26.9, 28번 27.2, 16+28번 29.2, 짝수 25.5
+3. **짝수 15개는 mesh 의존적** : 얼룩은 5/5 mesh에서 최저, 치아 색은 평균 최저(9.8)이고 35/35 seed에서 ③보다 낮음. 침범은 B5GFZIRW에서 최대 감소(17.6 → 6.3%)하나 FJPU30RL에서는 7 seed 중 5개에서 ③보다 악화(예 : seed 4 5.8 → 11.5%). 그림상 B5GFZIRW, FJPU30RL에서 잇몸 채도와 치아-잇몸 대비가 약해져 전체가 옅어짐. 표면 색 대비(치아 끝 색과 먼 잇몸 색의 ΔE) 5개 mesh 평균은 ③ 24.7, 16번 26.9, 28번 27.2, 16+28번 29.2, 짝수 25.5
 4. **종합** : 침범·색·얼룩을 함께 보면 16+28번이 가장 균형적(침범 최저, 색 대비 최대, 얼룩은 ③ 대비 소폭 개선 2.63 → 2.29), 얼룩만 보면 짝수 15개
-5. ③의 침범이 새 메쉬에서 더 낮아(11.5%) 감소폭은 작으나(16+28 : AKHIE0CJ 14.3 → 6.2%, 새 메쉬 11.5 → 6.7%) 조건 순서와 방향은 같음. 새 메쉬의 치아 얼룩은 ③에서도 2.63으로 AKHIE0CJ(1.53)보다 큼(원인 미확인)
+5. ③의 침범이 새 mesh에서 더 낮아(11.5%) 감소폭은 작으나(16+28 : AKHIE0CJ 14.3 → 6.2%, 새 mesh 11.5 → 6.7%) 조건 순서와 방향은 같음. 새 mesh의 치아 얼룩은 ③에서도 2.63으로 AKHIE0CJ(1.53)보다 큼(원인 미확인)
 
 ### 2-5. 참고 
 
-- 12/14 노트의 16·28번은 AKHIE0CJ에서 결과를 보고 고른 것이라 이번 5개 메쉬가 처음 보는 데이터에서의 재현임. 왜 16, 28번인지는 여전히 설명하지 못함
+- 12/14 노트의 16·28번은 AKHIE0CJ에서 결과를 보고 고른 것이라 이번 5개 mesh가 처음 보는 데이터에서의 재현임. 왜 16, 28번인지는 여전히 설명하지 못함
 - block별 전수 탐색은 해당 실험에서, 다른 mesh에서 하지 않았음. 16+28번은 비교한 4개 조건 중 최선이지 전체 block 중 최선이라는 뜻이 아님
-- 메쉬 5개(upper 3, lower 2), 레퍼런스는 메쉬당 1개. 색 오차의 절대값은 메쉬 사이 비교용이 아님(같은 메쉬 안에서 조건끼리만 비교)
+- mesh 5개(upper 3, lower 2), 레퍼런스는 mesh당 1개. 색 오차의 절대값은 mesh 사이 비교용이 아님(같은 mesh 안에서 조건끼리만 비교)
 - 침범 면적은 각 결과의 치아 끝 색을 기준으로 하므로 치아 전체가 잇몸색인 경우를 못 잡음 → 색 오차와 함께 판단
 - 실패가 0회라 실패 횟수 비교는 의미 없음(12/14의 Register 2 차단 실패는 짝수 block에서 세 번째 토큰만 막을 때 나타났고 이번 조건에는 해당 조합이 없음 → 실험 3에서 확인)
 - FJPU30RL에서 짝수 15개의 침범이 높은 원인은 미확인
@@ -166,7 +168,7 @@
 | 0 | 7/7 | – | – | – | 11.69 | 7/7 | – | – | – | 21.81 |
 
 - **첫 실패 구간** : A는 g 0.1 → 0.01, B는 0.5 → 0.25. 경계 양쪽 모두 7 seed가 전부 같은 쪽(정상 7/7 ↔ 실패 7/7). 구간 안쪽 값은 미측정
-- A는 g가 줄수록 지표가 완만히 개선(g = 0.1 : 침범 14.3 → 12.1%, 7 seed 중 5개에서 개선 / 치아 얼룩 1.53 → 1.16, 7개 모두). 단, 표면 색 대비가 20.2 → 17.5, 전환 폭이 1.73 → 1.52mm로 줄어 경계 개선이라기보다 전체가 매끈해진 것일 수 있음(단일 메쉬 결과)
+- A는 g가 줄수록 지표가 완만히 개선(g = 0.1 : 침범 14.3 → 12.1%, 7 seed 중 5개에서 개선 / 치아 얼룩 1.53 → 1.16, 7개 모두). 단, 표면 색 대비가 20.2 → 17.5, 전환 폭이 1.73 → 1.52mm로 줄어 경계 개선이라기보다 전체가 매끈해진 것일 수 있음(단일 mesh 결과)
 - B는 g가 줄수록 치아 얼룩이 증가(1.53 → 1.64 → 1.82)하고 치아 색 오차는 감소(19.0 → 17.7)하다가 g = 0.25에서 급격히 실패
 - g = 0 실패 양상 : A는 침범 39.7%, 치아/잇몸 얼룩 11.69 / 9.32. B는 침범 48.6%, 치아/잇몸 얼룩 21.81 / 20.35로 표면 전체가 무작위 색
 
@@ -190,7 +192,7 @@
 
 | | 원래 (g = 1) | A g = 0.1 (정상) | A g = 0 (실패) | B g = 0.5 (정상) | B g = 0.25 (실패) | B g = 0 (실패) | E g = 0 |
 | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="../../docs/assets/meetings/20261215/tg2_base.mp4" width="150" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg2_A_g0.1.mp4" width="150" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg2_A_g0.mp4" width="150" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg2_B_g0.5.mp4" width="150" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg2_B_g0.25.mp4" width="150" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg2_B_g0.mp4" width="150" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg2_E_g0.mp4" width="150" controls loop muted preload="metadata"></video> |
+| PBR 영상 | <video src="https://github.com/user-attachments/assets/c75c91bb-2606-4706-9510-c044f9f711b8" width="150" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/509aeada-81d7-4899-8c74-b4ae33b7517f" width="150" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/f5782627-d09a-4694-9e3e-e171a4c03527" width="150" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/47e94beb-a22b-4b25-a14f-366f9f7441b6" width="150" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/94918923-a846-4399-8986-2ef41d7484c8" width="150" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/9bb79066-77f6-4185-89a1-3b9acc0ef5ff" width="150" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b607d7f1-2aa2-4301-9e5a-330660585016" width="150" controls loop muted preload="metadata"></video> |
 
 <img src="../../docs/assets/meetings/20261215/tg2_A_B_sweep.png" width="1100">
 
@@ -226,7 +228,7 @@ Reg2의 원래 attention 가중치를 a라 하면 `O_V = O − a·V₂`, `O_L = 
 
 ### 3-6. 참고
 
-- mesh 1개. 첫 실패 구간은 메쉬마다 다를 수 있음(실험 1에서 메쉬 의존성 확인)
+- mesh 1개. 첫 실패 구간은 mesh마다 다를 수 있음(실험 1에서 mesh 의존성 확인)
 - 구간 내부(A 0.05 등), 양성 대조군(Reg2 값을 Reg1 값 등으로 교체), block 범위 분리(초반 / 후반)는 A g = 0(=D)에 대해서만 실험 4에서 실시하고 B는 미실시. 3-5절은 seed 1개, 무조절 궤적 기준이며 head별 출력 크기는 block 묶음 평균만 저장
 
 ---
@@ -304,15 +306,15 @@ Reg2의 원래 attention 가중치를 a라 하면 `O_V = O − a·V₂`, `O_L = 
 
 | ③ (차단 없음) | 16번 | 28번 | 16+28번 | 짝수 15개 (12/14 노트, 실패) |
 | :-: | :-: | :-: | :-: | :-: |
-| <video src="../../docs/assets/meetings/20261215/tg2_base.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg3_b16_D.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg3_b28_D.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg3_b16_28_D.mp4" width="190" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/R1_even_tok3.mp4" width="190" controls loop muted preload="metadata"></video> |
+| <video src="https://github.com/user-attachments/assets/c75c91bb-2606-4706-9510-c044f9f711b8" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/be65112a-0b93-4f68-9451-b6b356c36126" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/3439e4fa-e910-4463-b387-f92cafa798d0" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/a18d30d6-1398-4f6d-aa8d-9ad6bb9ec11d" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/6a147786-33de-4fab-89da-8f3ad29349b3" width="190" controls loop muted preload="metadata"></video> |
 
 **C / E / F : block 묶음별** (괄호는 7 seed 평균, C / E / F 순)
 
 | | C register 4개만 | E 세 번째를 뺀 4개 | F 5개 전체 |
 | :-- | :-: | :-: | :-: |
-| **16번**<br>(침범 7.7 / 10.0 / 6.7%) | <video src="../../docs/assets/meetings/20261215/tg3_b16_C.mp4" width="170" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg3_b16_E.mp4" width="170" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg3_b16_F.mp4" width="170" controls loop muted preload="metadata"></video> |
-| **28번**<br>(치아 색 12.2 / 12.1 / 12.0) | <video src="../../docs/assets/meetings/20261215/tg3_b28_C.mp4" width="170" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg3_b28_E.mp4" width="170" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg3_b28_F.mp4" width="170" controls loop muted preload="metadata"></video> |
-| **16+28번**<br>(침범 6.8 / 8.4 / 6.2%) | <video src="../../docs/assets/meetings/20261215/tg3_b16_28_C.mp4" width="170" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg3_b16_28_E.mp4" width="170" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/R1_pair_16_28.mp4" width="170" controls loop muted preload="metadata"></video> |
+| **16번**<br>(침범 7.7 / 10.0 / 6.7%) | <video src="https://github.com/user-attachments/assets/7977db22-55fe-42a3-a8f3-0def4b1ccfc6" width="170" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/2a380656-a763-4f2c-a251-42b77aabf3b1" width="170" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/e6c96a8f-9ed6-4835-b091-2683eaba5950" width="170" controls loop muted preload="metadata"></video> |
+| **28번**<br>(치아 색 12.2 / 12.1 / 12.0) | <video src="https://github.com/user-attachments/assets/10b652f3-3f86-410a-afa6-e8d224de0a24" width="170" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/1a8d1bb7-8b1b-4c86-82ef-405adb85a4c0" width="170" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/59a2b362-5b9e-4fcc-a07e-f7cff33f5647" width="170" controls loop muted preload="metadata"></video> |
+| **16+28번**<br>(침범 6.8 / 8.4 / 6.2%) | <video src="https://github.com/user-attachments/assets/a8cc81a6-e171-4215-bd11-c57138690a9f" width="170" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/29e5c907-6779-440d-9f3f-55bb7fd5e770" width="170" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/57ca467c-f506-4d48-92c5-ad64d8b9afa2" width="170" controls loop muted preload="metadata"></video> |
 
 ### 4-4. 해석
 
@@ -326,7 +328,7 @@ Reg2의 원래 attention 가중치를 a라 하면 `O_V = O − a·V₂`, `O_L = 
 
 ### 4-5. 참고
 
-- mesh 1개(AKHIE0CJ). 실험 1에서 메쉬마다 짝수 15개와 16+28번의 상대 우열이 달랐으므로 다른 메쉬에서의 재현은 확인하지 않음
+- mesh 1개(AKHIE0CJ). 실험 1에서 mesh마다 짝수 15개와 16+28번의 상대 우열이 달랐으므로 다른 mesh에서의 재현은 확인하지 않음
 - D가 짝수 15개에서만 깨지는 block은 실험 4에서 짝수 0~12번으로 좁혔으나(5절) sink 역할과의 인과는 직접 검증하지 않음
 - 침범 범위·seed별 값은 summary 스크립트 출력으로만 확인(표에 평균만 기록)
 
@@ -368,14 +370,14 @@ Reg2의 원래 attention 가중치를 a라 하면 `O_V = O − a·V₂`, `O_L = 
 
 | | ③ (차단 없음) | 짝수 0~12번 (실패) | 짝수 14~28번 | 16·28번 제외 13개 (실패) | 짝수 15개 (실패) |
 | :-: | :-: | :-: | :-: | :-: | :-: |
-| PBR 영상 | <video src="../../docs/assets/meetings/20261215/tg2_base.mp4" width="200" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg4_e_early_D.mp4" width="200" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg4_e_late_D.mp4" width="200" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg4_e_no16_28_D.mp4" width="200" controls loop muted preload="metadata"></video> | <video src="../../docs/assets/meetings/20261215/tg2_A_g0.mp4" width="200" controls loop muted preload="metadata"></video> |
+| PBR 영상 | <video src="https://github.com/user-attachments/assets/c75c91bb-2606-4706-9510-c044f9f711b8" width="200" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/87263f53-b9d6-4de9-a6cd-1c996b84e369" width="200" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/1cd73bec-daba-4689-9752-7e8509f21408" width="200" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/f91dce9a-c3f2-4871-b437-8b562033159c" width="200" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/f5782627-d09a-4694-9e3e-e171a4c03527" width="200" controls loop muted preload="metadata"></video> |
 
 <img src="../../docs/assets/meetings/20261215/tg4_even_D.png" width="1100">
 
 ### 5-4. 해석
 
 1. **붕괴는 초반 block(짝수 0~12번)에서 Reg2를 막을 때 발생** : 7개만 막아도 짝수 15개 전체와 같은 수준으로 7/7 실패(얼룩 12.66 ↔ 11.69). 후반 8개(14~28번)만 막으면 정상
-2. **16, 28번은 붕괴와 무관** : 두 block을 뺀 13개도 7/7 실패(얼룩 12.71). 실험 3의 D(16 / 28 / 16+28번 정상)와 합치면, 이 메쉬·seed 7개에서 "Reg2 차단이 짝수 0~12번에 있으면 붕괴, 없으면 정상"
+2. **16, 28번은 붕괴와 무관** : 두 block을 뺀 13개도 7/7 실패(얼룩 12.71). 실험 3의 D(16 / 28 / 16+28번 정상)와 합치면, 이 mesh·seed 7개에서 "Reg2 차단이 짝수 0~12번에 있으면 붕괴, 없으면 정상"
 3. **14~28번의 D는 ③보다 개선** : 침범 14.3 → 8.5%, 치아 색 19.0 → 17.4, 얼룩 1.53 → 1.13. 단 짝수 15개 F(침범 7.1%, 치아 색 11.6)에는 못 미침
 
 
