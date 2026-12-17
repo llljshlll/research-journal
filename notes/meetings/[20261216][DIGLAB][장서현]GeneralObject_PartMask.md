@@ -6,9 +6,13 @@
 
 1. **일반 물체 3개에 기존 ③을 적용하자 물체 전체의 색이 틀어짐** → 원인을 찾아보니 기존 ③ 구현이 reference 이미지의 **배경 패치를 cross-attention에서 빼고** 있었음. TRELLIS.2는 어텐션의 약 37%를 이 검은 배경 패치에 두므로, 빼면 cross-attention 출력이 2.1~3.5배로 커져 색이 틀어짐(일반 물체는 어두워짐, 치아는 채도 상승)
 2. **배경 패치를 다시 넣은 ③(이후 ③은 모두 이것)** 은 색이 TRELLIS.2 수준으로 돌아옴. 치아 모델에서도 잇몸·치아 색이 reference에 더 가까워짐(잇몸 ΔE 11.9 → 9.0, 치아 19.0 → 15.0). 대신 기존 ③+16+28번의 침범 감소(6.2%)는 배경을 넣으면 17.2%로, 큰 침범 감소 폭은 출력 증폭으로 인한 현상이었음
-3. **단순한 일반 물체에서 침범이 실제로 생기는 형상은 드묾** : 48개 중 뚜렷한 것은 자동차 0b_026(바퀴가 차체 색을 따라감) 하나, 이후 재현에서 의자 0c_3f3
-4. **색이 넘어오는 통로는 형상마다 다름** : 0b_026은 전역 토큰(③으로는 그대로, **바퀴 토큰에서만 전역 토큰을 막으면** 침범 44%·바퀴 GT 오차 13.2 / 23.1 → 9.3 / 14.2), 0c_3f3은 이미지 패치(③만으로 침범이 사라짐). 한 가지 조건으로 모든 형상을 해결하지 못함
-5. 한계 : 침범이 확인된 일반 물체 2개, seed 3개. 치아 모델은 AKHIE0CJ 1개
+3. **같은 두 색으로 줄무늬 방향만 바꾼 쌍에서도 ③은 무늬를 TRELLIS.2만큼 유지** : ③+16+28번은 줄 방향이 조금 약해지고, ③+짝수 15개는 무늬를 뭉갬(대비 0.32~0.96, TRELLIS.2 0.64~1.23)
+4. **단순한 일반 물체에서 침범이 실제로 생기는 형상은 드묾** : 48개 중 뚜렷한 것은 자동차 0b_026(바퀴가 차체 색을 따라감) 하나
+5. **0b_026에서 차체 색은 두 겹으로 바퀴에 들어옴** : DINOv3 토큰 단계에서 이미 섞이고(전역 토큰과 바퀴 패치 토큰 모두 차체 색을 담음), 그 입력을 A·B에서 같게 만들어도 침범이 69% 남음(3D self-attention 경로로 추정). 그래서 ③(이미지 패치 제한)으로는 그대로(95%). **바퀴 토큰에서만 전역 토큰을 막으면** 침범은 44%로 줄지만 바퀴 텍스처가 깨져서 해결책은 아님(출력 증폭)
+6. **PartNeXt의 원래 텍스처에서도 ③은 목표 부위의 색과 무늬를 TRELLIS.2만큼 유지**(목표 오차 +1.3 이내). TRELLIS.2에서 침범이 생긴 2개(조명 갓 → 받침, 의자 좌판 → 앞다리)에서 ③은 색조 이동을 74%, 36%로 줄였지만, 조명은 받침 밝기 변화가 오히려 커짐
+7. 한계 : 침범이 확인된 일반 물체가 3개(0b_026, PartNeXt 2개)
+
+
 
 **공통 설정** : TRELLIS.2-4B, 해상도 1024³, 12 step, guidance 1.0, 모델 가중치 고정. 일반 물체는 생성 albedo를 mesh 표면점에서 GT와 비교(ΔE00). **GT** = reference를 만든 실제 mesh 텍스처, **TRELLIS.2** = 아무것도 바꾸지 않은 모델의 생성 결과.
 
@@ -20,9 +24,14 @@
 
 ---
 
-## 1. 데이터와 라벨
+## 1. 데이터
 
 - **3DCoMPaT++** : mesh 8,753개(train·valid). 의자 1,002개, 조명 458개, 자동차 36개. 부위별로 재질·텍스처가 따로 지정
+
+---
+
+## 2. 참조 쌍과 입력 정렬
+
 - **reference A·B** : A = 원래 스타일 렌더, B = 목표 부위 텍스처의 Lab 평균만 옮긴 렌더(무늬 그대로). 같은 시점·실루엣(alpha 픽셀 단위 동일), 목표 부위 밖 픽셀 변화 0
 - **조명** : 조명 없는 albedo 렌더를 넣으면 생성 결과가 크게 어두워져서 Lambert 조명(주변광 0.35 + 주광 0.85 + 보조광 0.25)을 넣은 렌더를 씀(TRELLIS.2에서도 크게 어두워짐)
 
@@ -45,14 +54,18 @@
 
 | 형상 | 쓰인 절 | 3D 토큰 | 픽셀 일치 | 배경 패치 (4,096개 중) |
 | :-- | :-- | :-: | :-: | :-: |
-| 의자 0c_000 | 2 | 5,785 | 99.96% | 3,117 |
-| 조명 18_011 | 2 | 9,227 | 100% | 2,411 |
-| 자동차 0b_001 | 2 | 9,378 | 99.91% | 2,528 |
-| 자동차 0b_026 | 2, 3 | 9,843 | 99.76% | 2,484 |
-| 자동차 0b_009 | 3 | 8,885 | 99.38% | – |
-| 의자 0c_3f3 | 3 | 11,839 | 99.99% | – |
+| 의자 0c_000 | 3 | 5,785 | 99.96% | 3,117 |
+| 조명 18_011 | 3 | 9,227 | 100% | 2,411 |
+| 자동차 0b_001 | 3 | 9,378 | 99.91% | 2,528 |
+| 자동차 0b_026 | 3, 5 | 9,843 | 99.76% | 2,484 |
 
 픽셀 일치 = reference 픽셀을 깊이로 3D에 되돌렸을 때 토큰 라벨과 일치하는 비율.
+
+---
+
+## 3. 색만 바꾼 쌍에서 비교
+
+연구 계획에서는 라벨 정렬을 확인한 뒤 15개 형상으로 늘리기로 했음. 라벨 정렬은 확인했지만(2절), 단순한 일반 물체에서는 TRELLIS.2에서도 침범이 거의 생기지 않아(48개 중 뚜렷한 것 1개, 5-1) 15개로 늘리지 않고 범주별 1개(3개)로만 비교함. 침범이 생긴 0b_026은 따로 추가해 비교(5절)
 
 **지표** (모든 절 공통. 어느 시점에서든 보이는 표면점만)
 
@@ -60,13 +73,9 @@
 - **seed 잡음** : 같은 reference seed 쌍끼리의 같은 값(절댓값 최대). 색조 이동이 이보다 작으면 침범이라 보기 어려움
 - **A·B 사이 간격** : (B 결과 3개 중 최솟값) − (A 결과 3개 중 최댓값). 0보다 크면 seed 3개끼리 A와 B가 겹치지 않음
 - **GT 오차** : 부위별 ΔE00(생성, GT)
-- **L_spill** (연구 계획의 설계 지표, 3-5) : 보호 부위 ΔE00(A 결과, B 결과) 평균. 밝기 변화와 seed 차이까지 섞여서(침범이 없는 TRELLIS.2 의자 결과도 7.7, 대부분 밝기) 침범 판단은 보호 색조 이동으로 하고, L_spill은 같은 결론이 나오는지 확인용으로 둠
+- **L_spill** (연구 계획의 설계 지표, 7절) : 보호 부위 ΔE00(A 결과, B 결과) 평균. 밝기 변화와 seed 차이까지 섞여서(침범이 없는 TRELLIS.2 의자 결과도 7.7, 대부분 밝기) 침범 판단은 보호 색조 이동으로 하고, L_spill은 같은 결론이 나오는지 확인용으로 둠
 
----
-
-## 2. 일반 물체에 ③ 적용
-
-### 2-1. 일반 물체 3개에 적용 : 기존 ③에서 색이 틀어짐
+### 3-1. 일반 물체 3개에 적용 : 기존 ③에서 색이 틀어짐
 
 형상 3개 × A·B × 조건 6개(TRELLIS.2, 기존 ③, 기존 ③+16번, +28번, +16+28번, +짝수 15개) × seed 3개(42, 0, 1).
 
@@ -98,34 +107,19 @@
 | | 기존 ③+16+28번 | +7.1 (5.8) | 5.8 / **24.4** | 1 / 57 | 43 / 44 |
 | | 기존 ③+짝수 15개 | **+16.0** (12.0) | 8.8 / **46.1** | 2 / 37 | 42 / 40 |
 
-- **기존 ③ 계열 모두 물체 전체의 색이 틀어짐** : 조명 A 갓이 어두워져(밝기 68 → 55~59) 목표 오차 17.8 → 31~40, 받침도 48 → 38~43. 자동차 B 차체 69 → 50~63(오차 16.3 → 19~32), 바퀴 51~53 → 37~47. 의자 A 좌석 채도 47 → 최대 63. 보호·목표 부위가 함께 바뀌어 부위 제한만으로는 설명되지 않음 → 2-2에서 원인 확인
+- **기존 ③ 계열 모두 물체 전체의 색이 틀어짐** : 조명 A 갓이 어두워져(밝기 68 → 55~59) 목표 오차 17.8 → 31~40, 받침도 48 → 38~43. 자동차 B 차체 69 → 50~63(오차 16.3 → 19~32), 바퀴 51~53 → 37~47. 의자 A 좌석 채도 47 → 최대 63. 보호·목표 부위가 함께 바뀌어 부위 제한만으로는 설명되지 않음 → 3-2에서 원인 확인
 - +짝수 15개는 세 형상 모두 목표 색을 크게 망침(조명 A 49.7, 자동차 B 46.1)
 - TRELLIS.2에서도 침범이 거의 없어(색조 이동 +0.3~+1.9 < seed 잡음 2.2~5.0) 보호 효과는 판단 불가. 자동차 0b_001의 +28번·+16+28번·+짝수 15개는 오히려 TRELLIS.2보다 색조 이동이 커짐(+6.1, +7.1, +16.0)
 
-**reference 시점 이미지 (seed 42)** : 생성된 base color를 reference와 같은 Lambert 조명으로 칠해 reference 시점에서 본 것. reference와 바로 색을 비교할 수 있음
+**reference 시점 이미지 (seed 42, 0, 1)** : 생성된 base color를 reference와 같은 Lambert 조명으로 칠해 reference 시점에서 본 것. reference와 바로 색을 비교할 수 있음. 위에서부터 seed 42, 0, 1
 
-의자 0c_000
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec31_seed42.jpg" width="1000">
 
-| | reference | TRELLIS.2 | 기존 ③ | 기존 ③+16번 | 기존 ③+28번 | 기존 ③+16+28번 | 기존 ③+짝수 15개 |
-| :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| A | <img src="../../docs/assets/meetings/20261216/refview/0c_000_A_ref.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_A_orig.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_A_c3.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_A_b16.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_A_b28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_A_b16_28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_A_even15.png" width="120"> |
-| B | <img src="../../docs/assets/meetings/20261216/refview/0c_000_B_ref.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_B_orig.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_B_c3.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_B_b16.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_B_b28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_B_b16_28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0c_000_B_even15.png" width="120"> |
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec31_seed0.jpg" width="1000">
 
-조명 18_011
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec31_seed1.jpg" width="1000">
 
-| | reference | TRELLIS.2 | 기존 ③ | 기존 ③+16번 | 기존 ③+28번 | 기존 ③+16+28번 | 기존 ③+짝수 15개 |
-| :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| A | <img src="../../docs/assets/meetings/20261216/refview/18_011_A_ref.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_A_orig.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_A_c3.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_A_b16.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_A_b28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_A_b16_28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_A_even15.png" width="120"> |
-| B | <img src="../../docs/assets/meetings/20261216/refview/18_011_B_ref.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_B_orig.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_B_c3.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_B_b16.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_B_b28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_B_b16_28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/18_011_B_even15.png" width="120"> |
-
-자동차 0b_001
-
-| | reference | TRELLIS.2 | 기존 ③ | 기존 ③+16번 | 기존 ③+28번 | 기존 ③+16+28번 | 기존 ③+짝수 15개 |
-| :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| A | <img src="../../docs/assets/meetings/20261216/refview/0b_001_A_ref.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_A_orig.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_A_c3.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_A_b16.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_A_b28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_A_b16_28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_A_even15.png" width="120"> |
-| B | <img src="../../docs/assets/meetings/20261216/refview/0b_001_B_ref.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_B_orig.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_B_c3.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_B_b16.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_B_b28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_B_b16_28.png" width="120"> | <img src="../../docs/assets/meetings/20261216/refview/0b_001_B_even15.png" width="120"> |
-
-### 2-2. 원인 : 배경 패치가 cross-attention에서 빠져 있었음
+### 3-2. 원인 : 배경 패치가 cross-attention에서 빠져 있었음
 
 | | 입력 이미지 | 배경 패치 어텐션 | 부위 제한 |
 | :-- | :-- | :-- | :-- |
@@ -154,7 +148,7 @@
 - 배경을 막으면 그 몫이 전역 토큰·부위 패치로 몰려 **출력이 2.1~3.5배**. 일반 물체는 어두워지고(차체 50.8 → 22.4), 치아는 밝기는 그대로 채도가 오름(잇몸 42.2 → 54.6). 2-1의 색 이상과 같은 현상
 - 배경을 열면 분포·출력 크기가 TRELLIS.2 수준으로 돌아옴
 
-**자동차 0b_026에서 확인** (seed 3개. TRELLIS.2에서 침범이 생기는 형상, 3-1에서 찾음)
+**자동차 0b_026에서 확인** (seed 3개. TRELLIS.2에서 침범이 생기는 형상, 5-1에서 찾음)
 
 <img src="../../docs/assets/meetings/20261216/ref_0b_026.png" width="520">
 
@@ -171,7 +165,7 @@
 | reference A | <video src="https://github.com/user-attachments/assets/2a8efbed-d574-42fc-8e35-4528b83c3e95" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/d1cd86c9-1b6d-42a1-85d8-aee5546b5395" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/9ee19719-b2b4-44dd-a5fe-5e676fca4ecd" width="300" controls loop muted preload="metadata"></video> |
 | reference B | <video src="https://github.com/user-attachments/assets/2d6cb607-efc9-41be-b177-12ff07802e05" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/c5c1b2ca-fe0f-4995-b40c-0faf5920745f" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/87e36ebb-bafe-43e4-89df-c0d057120e37" width="300" controls loop muted preload="metadata"></video> |
 
-### 2-3. 치아 모델 AKHIE0CJ에서 확인
+### 3-3. 치아 모델 AKHIE0CJ에서 확인
 
 치아 모델 라벨도 배경 패치(2,644개)를 막고 있었으므로 같은 방법으로 열고 다시 생성 : TRELLIS.2, ③, ③+16+28번 × seed 7개(42, 0~5). 기존 ③ 결과는 12/14·12/15 노트(같은 seed). 지표는 12/14 노트와 같음.
 
@@ -197,9 +191,9 @@ seed 7개 평균, 실패 0/7. 색 오차 = reference 대비 ΔE00. 대비는 클
 - **대신 침범은 늘어남** : ③ 14.3% → 19.1%(6/7 seed), ③+16+28번 6.2% → 17.2%(7/7 seed). 수정 후 ③+16+28번은 ③보다 6/7 seed에서 낮지만 차이는 2%p. 두 조건 모두 TRELLIS.2보다는 7/7 seed에서 낮음
 - 기존 ③은 TRELLIS.2에 없던 어텐션 분포이고 일반 물체에서는 색을 망가뜨리므로, **이후 ③은 모두 수정한 것(배경 패치 포함)으로 진행**
 
-### 2-4. 수정한 ③으로 다시 적용
+### 3-4. 수정한 ③으로 다시 적용
 
-2-1과 같은 형상·조건·seed. TRELLIS.2는 2-1과 같음.
+3-1과 같은 형상·조건·seed. TRELLIS.2는 3-1과 같음.
 
 | 형상 | 조건 | 보호 색조 이동 (seed 잡음) | A·B 사이 간격 | 목표 GT 오차 A / B |
 | :-- | :-- | :-: | :-: | :-: |
@@ -223,39 +217,79 @@ seed 7개 평균, 실패 0/7. 색 오차 = reference 대비 ΔE00. 대비는 클
 | | ③+짝수 15개 | **+13.2** (8.7) | **+7.3** | 8.6 / **30.3** |
 
 - **목표 색이 TRELLIS.2 수준으로 돌아옴** : 기존 대비 조명 A ③ 38.5 → 18.5, ③+16번 39.8 → 18.9, 자동차 B ③ 24.5 → 15.5, ③+16번 31.6 → 18.0. 밝기도 TRELLIS.2와 같음(조명 A 갓 ③ 68, 자동차 B 차체 69)
-- **보호 효과는 여전히 판단 불가** : TRELLIS.2의 침범이 seed 잡음 안이라 ③·③+16번·③+28번·③+16+28번 모두 TRELLIS.2와 구분되지 않음 → 3절에서 침범이 생기는 형상을 따로 찾음
+- **보호 효과는 여전히 판단 불가** : TRELLIS.2의 침범이 seed 잡음 안이라 ③·③+16번·③+28번·③+16+28번 모두 TRELLIS.2와 구분되지 않음 → 5절에서 침범이 생기는 형상을 따로 찾음
 - **③+짝수 15개는 배경을 열어도 생성을 망침** : 의자 목표 오차 4.6 / 12.5 → 9.6 / 16.6, 자동차 B 16.3 → 30.3, 자동차 0b_001에서 TRELLIS.2에 없던 침범(+13.2, seed 잡음보다 크고 A·B가 겹치지 않음)
 
-**PBR 영상 (seed 42, TRELLIS.2는 2-1과 같음)**
+**reference 시점 이미지 (seed 42, 0, 1)** : 3-1과 같은 방식
 
-의자 0c_000
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec34_seed42.jpg" width="1000">
 
-| | ③ | ③+16번 | ③+28번 | ③+16+28번 | ③+짝수 15개 |
-| :-- | :-: | :-: | :-: | :-: | :-: |
-| reference A | <video src="https://github.com/user-attachments/assets/594d9663-4a32-418a-a4ea-f800ac24952e" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/3a46baa7-519e-4538-bd56-e3e1bafe4ea8" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/a680f022-cd1c-4d3b-a80d-b3015a11756e" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/80e10c99-07ba-4c06-929a-19af2fb1fc12" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b6f4579d-ac41-4179-86fa-ca79dc52a95e" width="190" controls loop muted preload="metadata"></video> |
-| reference B | <video src="https://github.com/user-attachments/assets/55b781db-2247-4042-a38b-b95c8d86593a" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/7af9580b-6a87-4bfe-baef-cea77d7c88f0" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/43595bd6-ba18-4056-a8c8-6804cf754b56" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/6df405b5-ad77-4db8-8f92-69494106c952" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/f9c9c6ea-c690-4487-adb4-a845f1f2268a" width="190" controls loop muted preload="metadata"></video> |
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec34_seed0.jpg" width="1000">
 
-조명 18_011
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec34_seed1.jpg" width="1000">
 
-| | ③ | ③+16번 | ③+28번 | ③+16+28번 | ③+짝수 15개 |
-| :-- | :-: | :-: | :-: | :-: | :-: |
-| reference A | <video src="https://github.com/user-attachments/assets/e79ebbef-0eab-495a-bb66-db1cd7ec3dd1" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/cb2e543d-93a3-49d4-90e4-47d0d916ea91" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/c31f5349-3ac1-4740-884f-17ae837cee7d" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/97b3db63-17fe-4967-b3b1-b589033a4da8" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/80a78b44-4f78-4267-9fc5-b79a223bf04e" width="190" controls loop muted preload="metadata"></video> |
-| reference B | <video src="https://github.com/user-attachments/assets/3844a606-968d-4ca1-9d2a-8dd5e63323ef" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/6f328b6a-9fc1-4d86-9256-d329fd1817bc" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/423c5348-0be2-4c0d-a1d8-7f568f1b478d" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/ec32db9c-9f13-4933-a028-165544f97734" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/c9dc231c-4a54-40e4-9d12-d7fb980769c2" width="190" controls loop muted preload="metadata"></video> |
-
-자동차 0b_001
-
-| | ③ | ③+16번 | ③+28번 | ③+16+28번 | ③+짝수 15개 |
-| :-- | :-: | :-: | :-: | :-: | :-: |
-| reference A | <video src="https://github.com/user-attachments/assets/1321c809-6867-4106-b2d5-1ca71a98bd83" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/9b793676-94d6-4af7-b674-b99a377fa8f2" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/3663454b-91be-4763-8f39-b52c10397553" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/04ea5488-4769-4bb8-800c-525d46897949" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/011632c4-333b-4fa7-aa14-f659ef6855b8" width="190" controls loop muted preload="metadata"></video> |
-| reference B | <video src="https://github.com/user-attachments/assets/4fdc5a8b-94b5-4ee3-917b-1af7c7108510" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/ab025a6d-55bf-4b4a-a2ac-3a97b7985eb7" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/b8425f5d-84e1-451e-9889-c5da7794be43" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/46d2e1be-4783-40fd-93a8-eaec514afb59" width="190" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/1bbf2cca-90f2-4a66-a058-68bf6ca3c5b2" width="190" controls loop muted preload="metadata"></video> |
+3-1 그림과 비교하면 조명 A는 기존 ③에서 갓이 빨강, 수정한 ③은 TRELLIS.2처럼 주황. 의자는 기존 ③에서 A 좌석이 더 쨍한 빨강이고 다리도 붉게 물들며, B 좌석은 청록 쪽으로 감(수정한 ③은 TRELLIS.2처럼 남색). 자동차는 seed 42에서는 유리창 정도만 다르고, 차체 밝기 차이(표)는 seed 3개 평균에서 드러남
 
 ---
 
-## 3. 침범이 생기는 형상에서의 비교
+## 4. 같은 색의 다른 무늬(줄무늬) 비교
 
-### 3-1. TRELLIS.2에서 침범이 생기는 형상 찾기
+목표 부위의 평균 색만 맞추는 방법은 무늬를 잃어도 3절의 지표에서 드러나지 않음. 그래서 연구 계획대로 **같은 두 색, 같은 면적 비율에서 줄무늬 방향만 다른** A·B 쌍을 만들어, 부위 제한이 목표 부위의 무늬를 망가뜨리지 않는지 봄.
 
-TRELLIS.2에서 침범이 생기는 형상을 찾으려고 의자 21개, 조명 16개, 자동차 11개(2절의 3개 + 무작위)를 **TRELLIS.2로만** 생성(A·B × seed 3개 = 288회). 다음 두 조건을 모두 만족하면 침범 후보로 봄
+- **쌍 만들기** : 형상·카메라·부위 라벨은 3절과 같음(의자 0c_000, 조명 18_011, 자동차 0b_001, 0b_026). 목표 부위 기본색만 남색·밝은 노랑 두 색 줄무늬로 바꿈. 줄무늬는 3D 좌표로 정해서 어느 시점에서 봐도 같은 무늬. **A = reference에서 가로 줄, B = 세로 줄**. 줄 하나의 폭은 reference 이미지에서 약 40픽셀(DINOv3 패치 16픽셀의 2.5배)이라 입력 해상도에서 구분됨. 보호 부위는 원래 스타일 그대로라 A·B에서 같음
+- **조건** : TRELLIS.2, ③, ③+16+28번, ③+짝수 15개 × seed 3개(42, 0, 1). 형상 4개 × A·B라 96회, 수치 오류 0. 연구 계획은 ③과 ③+16+28번만 요청했지만, 3절에서 색을 망친 ③+짝수 15개와 기준인 TRELLIS.2를 함께 넣음
+- **지표** (목표 부위)
+  - **줄무늬 상관** : reference 시점에서 보이는 목표 부위 표면점에서 생성 밝기와 GT 밝기의 상관. 1이면 줄의 위치까지 일치
+  - **방향** : reference 시점 목표 부위 안에서 (위아래 밝기 변화 − 좌우 밝기 변화) / 합. 가로 줄이면 +, 세로 줄이면 −(GT : A +0.86~+0.99, B −0.78~−0.93)
+  - **대비** : 목표 부위 밝기 표준편차의 생성 / GT. 무늬를 뭉개면 작아짐
+  - **무늬 오차** : 연구 계획의 설계 지표(7절과 같음). reference 시점 목표 부위 안 밝기 변화의 좌우 / 위아래 성분을 각각 GT와 비교한 절대 차이
+  - **보호 부위 L_spill** : 7절과 같음. A·B의 보호 부위 GT가 같으므로 작아야 정상
+  - 목표 GT 오차(ΔE00)는 넣지 않음 : 남색과 노랑의 색차가 커서 줄이 조금만 어긋나도 커지므로 TRELLIS.2도 35~46
+
+| 형상 | 조건 | 줄무늬 상관 | 방향 A / B | 대비 | 무늬 오차 좌우 / 위아래 | 보호 부위 L_spill |
+| :-- | :-- | :-: | :-: | :-: | :-: | :-: |
+| 의자 0c_000 | TRELLIS.2 | 0.57 | +0.63 / −0.12 | 1.23 | 1.71 / 2.33 | 2.0 |
+| | ③ | 0.56 | +0.63 / −0.04 | 1.22 | 1.66 / 2.43 | 1.3 |
+| | ③+16+28번 | 0.52 | +0.57 / 0.00 | 1.17 | 1.66 / 2.44 | 1.4 |
+| | ③+짝수 15개 | 0.43 | **+0.26** / −0.05 | **0.96** | **2.42 / 2.84** | 1.7 |
+| 조명 18_011 | TRELLIS.2 | 0.02 | +0.30 / −0.22 | 0.64 | 2.39 / 2.13 | 1.8 |
+| | ③ | 0.05 | +0.25 / −0.23 | 0.55 | 2.14 / 1.85 | 1.6 |
+| | ③+16+28번 | 0.05 | **+0.09** / −0.11 | 0.59 | 2.94 / 2.64 | 2.4 |
+| | ③+짝수 15개 | 0.06 | **+0.02 / −0.02** | **0.32** | 2.85 / 2.80 | 1.8 |
+| 자동차 0b_001 | TRELLIS.2 | 0.65 | +0.43 / −0.27 | 1.05 | 1.86 / 2.14 | 6.4 |
+| | ③ | 0.66 | +0.46 / −0.28 | 1.04 | 1.80 / 2.08 | 5.0 |
+| | ③+16+28번 | 0.65 | +0.41 / −0.23 | 1.06 | 1.91 / 2.19 | 3.6 |
+| | ③+짝수 15개 | 0.59 | **+0.20 / −0.06** | **0.70** | 2.29 / 2.54 | 3.0 |
+| 자동차 0b_026 | TRELLIS.2 | 0.61 | +0.38 / −0.15 | 1.14 | 2.33 / 2.73 | 2.6 |
+| | ③ | 0.61 | +0.39 / −0.15 | 1.15 | 2.32 / 2.71 | 2.8 |
+| | ③+16+28번 | 0.61 | +0.33 / −0.12 | 1.11 | 2.41 / 2.77 | 2.4 |
+| | ③+짝수 15개 | 0.61 | **+0.20 / −0.02** | **0.73** | 2.61 / 2.96 | 2.4 |
+
+seed 3개 평균. 줄무늬 상관·방향·L_spill은 같은 seed의 A·B로 계산.
+
+- **TRELLIS.2도 줄무늬 방향은 따라감** : 네 형상 모두 A는 +, B는 −. 다만 세로 줄(B)은 GT보다 훨씬 약함(−0.12~−0.27, GT −0.8 안팎). 아래 그림처럼 세로 줄이 휘거나 끊김(의자 B 좌석)
+- **두 색 자체는 TRELLIS.2도 정확히 따라가지 못함** : 생성 색을 두 군집으로 나눠 보면 남색은 더 어둡고(L\* 8~33, reference 29) 노랑은 더 진함(b\* 70~89, reference 63). 정도는 seed마다 다름. ③은 같은 seed의 TRELLIS.2와 거의 같은 색이 나와서(예 : 의자 A seed 42 남색 (12, 17, −29) vs (13, 17, −28)) 부위 제한 때문이 아님. 같은 코드로 색만 바꾼 쌍(3절)은 의자 A 좌석 색이 reference와 거의 같게 나옴(Lab (22, 41, 31) → (23, 41, 33))
+- **③은 무늬를 망가뜨리지 않음** : 줄무늬 상관·방향·대비·무늬 오차 모두 TRELLIS.2와 거의 같음(예 : 자동차 0b_001 상관 0.65 → 0.66, 방향 A +0.43 → +0.46). 그림에서도 줄의 위치·두께가 TRELLIS.2와 비슷
+- **③+16+28번은 조금 흐려짐** : 상관은 거의 같지만 방향이 약해짐(조명 A +0.30 → +0.09, seed 1개에서는 −로 뒤집힘. 의자 B −0.12 → 0.00). 조명 A 갓에 줄 사이 갈색 얼룩이 생김
+- **③+짝수 15개는 무늬를 뭉갬** : 대비 0.32~0.96(TRELLIS.2 0.64~1.23), 방향이 0 근처(A +0.02~+0.26), 무늬 오차도 가장 큼. 색도 탁해짐(조명 A 갓이 어두운 올리브색, 자동차는 회청색). 3절에서 색을 망친 것과 같은 결과. 특히 남색이 회색으로 빠짐(a\*b\* (15, −44) → (−3~7, −24~−2))
+- **조명은 줄의 위치가 GT와 다름** : 모든 조건에서 상관이 0 근처. 방향은 맞지만 생성된 줄이 카메라 기준의 곧은 줄이 아니라 **갓 꼭대기를 중심으로 한 고리(A)와 꼭대기로 모이는 세로 줄(B)** 이 되어 위치가 어긋남. 노랑도 seed 42·1에서는 주황·갈색으로 나옴(seed 0은 reference와 비슷). TRELLIS.2에서도 같음
+- **보호 부위는 모든 조건에서 거의 그대로** (L_spill 1.3~6.4, TRELLIS.2 이하) : A·B의 목표 부위 평균 색이 같아서 침범할 색 차이가 없음
+
+**reference 시점 이미지 (seed 42, 0, 1)** : 3절과 같은 방식(생성 base color를 reference와 같은 Lambert 조명으로 칠해 reference 시점에서 본 것)
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec4_seed42.jpg" width="1000">
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec4_seed0.jpg" width="1000">
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/sec4_seed1.jpg" width="1000">
+
+---
+
+## 5. 침범이 생기는 형상에서의 비교
+
+### 5-1. TRELLIS.2에서 침범이 생기는 형상 찾기
+
+TRELLIS.2에서 침범이 생기는 형상을 찾으려고 의자 21개, 조명 16개, 자동차 11개(3절의 3개 + 무작위)를 **TRELLIS.2로만** 생성(A·B × seed 3개 = 288회). 다음 두 조건을 모두 만족하면 침범 후보로 봄
 
 - 보호 색조 이동이 seed 잡음의 2배보다 큼(최소 2)
 - 목표 색 쪽으로 움직인 보호 부위 표면점 비율이 seed끼리 비교할 때보다 5%p 이상 많음(일부 점만 튀는 경우 제외)
@@ -287,9 +321,9 @@ TRELLIS.2에서 침범이 생기는 형상을 찾으려고 의자 21개, 조명 
 
 <img src="../../docs/assets/meetings/20261216/screen_0b_026_toward.png" width="900">
 
-**침범의 모양** (0b_026 바퀴 픽셀의 색조 이동 지도. 빨강 = 목표 색 쪽, 회색 = 차체. 열 = GT, 같은 seed의 A → B 3개, 같은 reference의 seed 차이 2개 / 행 = 시점 5개. reference는 2-2) : A → B(+11~+14)가 seed만 바꾼 경우(+5~+7)보다 확실히 크고, 경계 근처만이 아니라 **바퀴 전체가 고르게** 빨강 → 번짐이 아니라 부위 전체의 이동
+**침범의 모양** (0b_026 바퀴 픽셀의 색조 이동 지도. 빨강 = 목표 색 쪽, 회색 = 차체. 열 = GT, 같은 seed의 A → B 3개, 같은 reference의 seed 차이 2개 / 행 = 시점 5개. reference는 3-2) : A → B(+11~+14)가 seed만 바꾼 경우(+5~+7)보다 확실히 크고, 경계 근처만이 아니라 **바퀴 전체가 고르게** 빨강 → 번짐이 아니라 부위 전체의 이동
 
-### 3-2. 0b_026 조건 비교 : 색이 넘어오는 통로
+### 5-2. 0b_026 조건 비교 : 색이 넘어오는 통로
 
 0b_026 × A·B × seed 3개. ③과 치아 모델에서 쓴 block별 전역 차단에 더해, 통로를 가르려고 두 조건을 추가함.
 
@@ -316,13 +350,13 @@ GT : 바퀴 채도 31.1, 차체 밝기 A 58.8, 차체 A↔B 변화 48.0.
 - **block별 전역 차단은 침범을 키움(110~151%)** : 차체 토큰도 전역 토큰을 잃기 때문. 치아 모델(기존 ③)에서 침범을 줄인 16+28번과 반대
 - **전역 전부 차단은 생성이 무너짐** : A·B 모두 같은 어두운 올리브색(차체 A↔B 변화 15.2). 색조 이동 감소도 이 때문 → reference 색은 주로 전역 토큰으로 들어옴
 - **self 제한은 침범 3배** : B에서 바퀴가 파랑·보라(채도 27.7). 차체 토큰과 정보를 못 주고받자 바퀴 토큰이 전역 토큰에 더 의존한 것으로 추정. self-attention은 바퀴를 바퀴답게 유지하는 쪽
-- → 통로는 **전역 토큰**. 모든 토큰에서 막으면 차체도 망가지므로 바퀴 토큰에서만 막아 봄(3-3)
+- → 통로는 **전역 토큰**. 모든 토큰에서 막으면 차체도 망가지므로 바퀴 토큰에서만 막아 봄(5-3)
 
 <img src="../../docs/assets/meetings/20261216/wheel_0b_026_conds.png" width="1000">
 
 (앞바퀴 확대, reference 시점, 기본색, seed 42. 아래 숫자 = 이 칸 바퀴의 색조 이동, 위 표는 seed 3개·모든 시점 평균이라 조금 다름) : ③과 block별 전역 차단은 B에서 바퀴가 TRELLIS.2처럼 검정. 전역 전부 차단은 A·B 모두 같은 갈색 얼룩(생성이 무너짐), self 제한은 B에서 바퀴가 보라색
 
-### 3-3. 바퀴 토큰만 전역 차단
+### 5-3. 바퀴 토큰만 전역 차단
 
 ③ 위에서 **바퀴 비트를 가진 토큰(혼합 포함 1,332 / 9,843개)의 행에서만** 전역 토큰 5개를 막음(차체 토큰은 그대로). 막는 block 30개 전부 / 16+28번 × A·B × seed 3개.
 
@@ -330,116 +364,228 @@ GT : 바퀴 채도 31.1, 차체 밝기 A 58.8, 차체 A↔B 변화 48.0.
 | :-- | :-: | :-: | :-: | :-: | :-: | :-: |
 | TRELLIS.2 | +11.5 (100%) | +5.5 | 13.2 / 23.1 | 17.4 / 6.0 | 11.8 / 19.2 | 42.9 |
 | ③ | +10.9 (95%) | +3.3 | 14.0 / 24.1 | 14.0 / 6.0 | 14.1 / 18.4 | 42.6 |
-| **③+바퀴만 전역 차단 (30개)** | **+5.1 (44%)** | **−2.6** | **9.3 / 14.2** | **20.8 / 11.6** | 18.2 / 18.8 | 38.9 |
+| ③+바퀴만 전역 차단 (30개) | +5.1 (44%) | −2.6 | 9.3 / 14.2 | 20.8 / 11.6 | 18.2 / 18.8 | 38.9 |
 | ③+바퀴만 전역 차단 (16+28번) | +12.4 (108%) | +4.2 | 14.6 / 24.4 | 13.8 / 7.0 | 13.2 / 18.1 | 42.1 |
 
-- **처음으로 보호 부위를 실제로 지키는 조건** : B에서도 바퀴가 GT처럼 적갈색(TRELLIS.2는 검정). 색조 이동이 seed 잡음 안(A·B가 겹침), 바퀴 GT 오차 13.2 / 23.1 → 9.3 / 14.2
-- 무채색화가 아님 : 바퀴 채도가 오히려 GT 쪽으로 오름(A 17.4 → 20.8). 차체는 reference를 따라감(A↔B 변화 38.9, TRELLIS.2 42.9)
-- **30개 block 전부에서 막아야 함** : 16+28번만은 효과 없음(108%)
-- 대가 : 차체가 조금 어두워지고 A 차체 오차 11.8 → 18.2. 바퀴에 녹슨 듯한 얼룩. B 바퀴 채도가 아직 A보다 낮음(11.6 ↔ 20.8)
+- **침범은 줄지만 바퀴 텍스처가 깨져서 해결책은 아님** : B에서도 바퀴가 적갈색 쪽으로 남고(TRELLIS.2는 검정) 색조 이동이 seed 잡음 안(A·B가 겹침), 바퀴 GT 오차 13.2 / 23.1 → 9.3 / 14.2. 하지만 A·B 모두 바퀴에 녹슨 듯한 얼룩이 생기고(아래 그림) 차체도 나빠짐(A 차체 오차 11.8 → 18.2)
+- **침범이 줄어든 건 30개 block 전부 막았을 때뿐** : 치아 모델처럼 16+28번만 막으면 효과 없음(108%). 즉 침범을 줄인 조건이 곧 텍스처가 깨진 조건
 
 <img src="../../docs/assets/meetings/20261216/wheel_0b_026_gP.png" width="900">
 
-(앞바퀴 확대, reference 시점, 기본색, seed 42) : 바퀴만 전역 차단(30개)에서만 B 바퀴가 GT처럼 적갈색으로 남음. 대신 녹슨 듯한 얼룩. 16+28번만 막으면 TRELLIS.2와 같이 검정
+(앞바퀴 확대, reference 시점, 기본색, seed 42) : 바퀴만 전역 차단(30개)에서만 B 바퀴가 적갈색 쪽으로 남지만, A·B 모두 녹슨 듯한 얼룩으로 텍스처가 깨짐. 16+28번만 막으면 TRELLIS.2와 같이 검정
 
-### 3-4. 다른 형상에서 재현
+### 5-4. 바퀴가 깨지는 이유와 차체 색이 들어오는 경로
 
-3-1에서 0b_026 다음으로 색조 이동이 컸던 두 형상에 같은 방법(보호 부위 토큰만 전역 차단)을 적용. 조건 3개(TRELLIS.2, ③, ③+보호 부위만 전역 차단 30개 block) × A·B × seed 3개.
+**깨지는 이유는 배경 패치를 막았을 때와 같은 출력 증폭.** 바퀴 토큰은 어텐션의 약 55%를 전역 토큰 5개에 둠. 이걸 막으면 그 몫이 검은 배경 패치로 몰리고(배경 비중 42% → 93%), 바퀴 토큰의 cross-attention 출력이 3.6배(1.34 → 4.79)로 커짐. 바퀴 표면의 국소 노이즈(점마다 주변 6개 점과의 ΔE00)도 GT 1.1, TRELLIS.2 1.1~1.4 대비 4.9~5.2. 5-3의 침범 감소(44%)는 깨진 텍스처가 섞인 숫자임.
 
-| | 자동차 0b_009 (차체 → 노랑, 보호 = 바퀴) | 의자 0c_3f3 (좌석 → 노랑, 보호 = 등받이·다리) |
-| :-- | :-: | :-: |
-| reference A, B | <img src="../../docs/assets/meetings/20261216/ref_0b_009.png" width="400"> | <img src="../../docs/assets/meetings/20261216/ref_0c_3f3.png" width="400"> |
-| 보호 부위 토큰 (전역 차단 대상) | 1,132 (13%) | **7,886 (67%)** |
-| 보호 부위 패치 | 120 | 990 |
+출력을 키우지 않으면서 바퀴에 들어가는 차체 색만 빼는 방법 두 가지도 시험했지만(같은 0b_026 × A·B × seed 3개) 둘 다 효과가 없었음.
 
-| 형상 | 조건 | 보호 색조 이동 (TRELLIS.2 대비) | A·B 사이 간격 | seed 잡음 | 보호 GT 오차 A / B | 목표 GT 오차 A / B | 목표 A↔B 변화 / GT |
-| :-- | :-- | :-: | :-: | :-: | :-: | :-: | :-: |
-| 0b_009 | TRELLIS.2 | +7.0 (100%) | +1.6 | 8.3 | 13.2 / 17.6 | 7.8 / 17.6 | 59.8 / 86.5 |
-| | ③ | +9.0 (129%) | +4.0 | 7.1 | 12.3 / 17.8 | 8.1 / 15.8 | 61.9 / 86.5 |
-| | ③+보호 부위만 전역 차단 | +2.9 (42%) | −1.3 | 4.8 | 19.9 / 21.5 | 7.8 / 17.7 | 60.5 / 86.5 |
-| 0c_3f3 | TRELLIS.2 | +6.1 (100%) | +1.2 | 7.7 | 16.6 / 15.4 | 17.9 / 35.9 | 30.3 / 47.6 |
-| | **③** | **−0.1 (−2%)** | −2.3 | 3.5 | **14.8 / 13.8** | 18.1 / 35.2 | 32.2 / 47.6 |
-| | ③+보호 부위만 전역 차단 | −4.8 (−80%) | −14.7 | 10.8 | 25.4 / 24.3 | 22.1 / **50.6** | 25.1 / 47.6 |
+- **전역 비중 줄이기** (바퀴 토큰의 전역 토큰 가중치를 1/2, 1/4, 1/16로) : 전역 토큰 쪽 점수가 워낙 커서 1/4로 줄여도 비중이 55% → 47%로만 움직이고 침범도 그대로(97%). 1/16에서 83%로 조금 줄지만 A·B 모두 밋밋한 회갈색 바퀴가 됨
+- **전역 토큰 교체** (바퀴 토큰에게만 차체를 검정으로 칠한 reference에서 뽑은 전역 토큰을 보여 줌) : 텍스처는 멀쩡하고 색조 이동도 44%로 줄지만, B 바퀴는 여전히 검정(채도 3.5)이고 A 바퀴가 더 어두워져서 A·B 차이가 줄어든 것 → 실제로 바퀴를 지킨 것은 아님
 
-<img src="../../docs/assets/meetings/20261216/repro_0b_009.png" width="600"> <img src="../../docs/assets/meetings/20261216/repro_0c_3f3.png" width="600">
+그래서 막는 방법 대신 **차체 색이 어디로 들어오는지** 가르는 시험을 함. **키 전체 교체** : reference에서 차체 픽셀만 검정으로 칠한 이미지를 하나 더 만들어 DINOv3 토큰을 뽑고, 바퀴 토큰은 이 이미지의 토큰만 보게 함(③ 규칙 그대로 : 전역 + 바퀴 패치 + 배경). 차체 토큰은 원래 이미지를 그대로 봄. A·B는 차체 색만 다르므로 차체를 칠하면 두 이미지가 픽셀까지 같아짐 → **바퀴 토큰의 cross-attention 입력이 A·B에서 완전히 같음**.
 
-(albedo. 왼쪽 0b_009, 오른쪽 0c_3f3. 열 = GT, TRELLIS.2, ③, ③+보호 부위만 전역 차단 / 행 = reference A의 reference 시점·+90°, reference B의 같은 시점. seed 42)
+| 조건 | 바퀴 색조 이동 (TRELLIS.2 대비) | 같은 seed B−A (42 / 0 / 1) | 바퀴 GT 오차 A / B | 바퀴 노이즈 A / B | 바퀴 출력 크기 |
+| :-- | :-: | :-: | :-: | :-: | :-: |
+| TRELLIS.2 | 100% | +10.2 / +11.6 / +12.6 | 13.2 / 23.1 | 1.42 / 1.14 | 1.23 |
+| ③ | 95% | +8.2 / +11.2 / +13.3 | 14.0 / 24.1 | 1.45 / 1.04 | 1.34 |
+| ③+바퀴만 전역 차단 (5-3) | 44% | +4.3 / +5.4 / +5.6 | 9.3 / 14.2 | **5.24 / 4.94** | **4.79** |
+| ③+바퀴 키 전체 교체 | 69% | +10.3 / +3.1 / +10.5 | 17.1 / 20.9 | 2.16 / 2.16 | – |
 
-두 형상 모두 **TRELLIS.2부터 GT보다 어둡게 생성**하므로 그림이 어두움(배경 패치와 무관, ③도 같은 수준). 보이는 면 평균 밝기 L\* : 0b_009 B GT 72 → TRELLIS.2 52~57 / ③ 54~58, 0c_3f3 B GT 47 → TRELLIS.2 26~34 / ③ 25~34(seed 3개)
+GT : 바퀴 노이즈 1.07.
 
-- **0b_009는 판단 불가** : TRELLIS.2의 색조 이동(+7.0)이 seed 잡음(8.3) 안. GT 남색 바퀴가 모든 조건에서 검정. 보호 부위만 전역 차단하면 색조 이동은 42%지만 **바퀴 GT 오차는 나빠짐**(회갈색으로 밝아짐)
-- **0c_3f3은 ③만으로 침범이 사라짐** : TRELLIS.2에서는 등받이가 좌석 색을 따라감(A 어두운 갈색, B 올리브색). ③은 A·B 모두 GT처럼 초록, 보호 GT 오차도 줄어듦. 목표 부위 그대로 → **이 의자의 통로는 이미지 패치**(등받이 토큰이 좌석 패치를 봄)
-- **0c_3f3에서 보호 부위만 전역 차단하면 생성이 나빠짐** : 보호 토큰이 67%라 의자 대부분이 전역 토큰을 잃음. 등받이 회녹색, 다리 청록색, 좌석 검정(목표 B 오차 35.9 → 50.6). −80%도 이 변화 때문
-- **종합 : 통로는 형상마다 다름.** 0b_026(바퀴, 작은 부위)은 전역 토큰, 0c_3f3(등받이, reference에 넓게 보임)은 이미지 패치. ③은 세 형상 모두 목표 부위를 해치지 않음. 보호 부위만 전역 차단은 보호 부위가 작은 0b_026에서만 이득(형상 2개에서의 추정)
+- **바퀴 패치 토큰에도 차체 색이 섞여 있음** : 이미지의 바퀴 픽셀은 A·B가 똑같지만, DINOv3의 바퀴 패치 토큰은 A·B 차이가 0.045로 차체 패치(0.078)의 절반 이상. 배경 패치는 0.022. DINOv3 패치 토큰은 이미지 전체를 보고 만들어지기 때문 → ③처럼 패치 단위로 부위를 나눠도 바퀴를 완전히 떼어 낼 수 없음
+- → **차체 색이 바퀴로 들어오는 경로는 두 겹**
+  - **DINOv3 토큰에서 이미 섞임 (확인)** : 전역 토큰(A·B 차이 0.062, 차체를 지우면 0.016)과 바퀴 패치 토큰 모두 차체 색을 담고 있음. 그래서 패치 단위로 부위를 나누는 ③으로는 그대로(95%)
+  - **3D 쪽에서도 넘어옴** (입력을 A·B 똑같이 만들어도 남음 → 차체 토큰을 거쳐 들어옴. self-attention인지 디코더인지는 미확인) : 키 전체 교체에서도 같은 seed의 B−A 바퀴 색조 이동이 seed 3개 모두 양수이고 그중 2개는 TRELLIS.2와 비슷한 크기
+  - 그래서 cross-attention 입력만 바꾸는 방법으로는 바퀴를 지키지 못함
 
-**PBR 영상 (seed 42)**
+<img src="../../docs/assets/meetings/20261216/wheel_0b_026_variants.png" width="1000">
 
-자동차 0b_009
+(앞바퀴 확대, reference 시점, 기본색, seed 42. 아래 숫자 = 이 칸 바퀴의 색조 이동) : 바퀴만 전역 차단은 얼룩, 전역 비중 1/16은 A·B 모두 회갈색, 전역 토큰 교체는 B 바퀴가 ③처럼 검정, 키 전체 교체도 B 바퀴가 A보다 어두운 회갈색(입력이 같은데도 차체 색을 따라감)
 
-| | GT | TRELLIS.2 | ③ | ③+보호 부위만 전역 차단 (30개) |
+---
+
+## 6. PartNeXt·PartObjaverse-Tiny에서 확인
+
+3DCoMPaT++에서는 한 부위의 텍스처만 바꾼 정답 쌍을 만들 수 있지만, 재질이 비교적 단순함. 연구 계획은 여기에 두 데이터셋을 더함. **PartNeXt**는 제작자가 직접 입힌 복잡한 원래 텍스처에서도 ③의 효과가 유지되는지 보는 외부 검증용이고, **PartObjaverse-Tiny**는 소규모 구현 점검용임. 두 데이터셋 모두 정답 부위 라벨을 그대로 써서, 부위를 잘못 인식한 오류와 텍스처 생성 오류가 섞이지 않게 함.
+
+### 6-1. 데이터 목록과 입력 정렬
+
+| | PartNeXt 전체 | 의자 | 조명 | PartObjaverse-Tiny |
 | :-- | :-: | :-: | :-: | :-: |
-| reference A | <video src="https://github.com/user-attachments/assets/3363b49a-a5b0-4801-967a-025b07a9614a" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/c738bbe2-b1b5-479f-94a3-b41a9b9dd8fd" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/6ddeb926-f642-4629-94b0-7a0d857fe35d" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/a23ed227-cd4c-45d2-9925-9feb24788fb8" width="300" controls loop muted preload="metadata"></video> |
-| reference B | <video src="https://github.com/user-attachments/assets/9b57bd2b-53e6-49fc-835f-25fbf777371f" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/4fba1410-9373-4914-ac3c-c4d78f28da20" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/539777d2-875e-49ad-8588-0170bc89b77b" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/fd27f13b-b46a-4c13-8ead-2017fbe9d366" width="300" controls loop muted preload="metadata"></video> |
+| 배포 | GLB 23,229개 (논문 23,519개) | | | 200개 |
+| 내려받아 점검 | 1,867 | 380 | 244 | 200 |
+| 주석과 연결 (면 수 일치) | 1,826 | 369 | 242 | 200 |
+| 텍스처 이미지 확인 (모든 부위 / 일부 부위) | 837 / 1,001 | 130 / 153 | 189 / 199 | 101 / 151 |
+| 쌍을 만들려고 검사한 후보 | | 11 | 21 | 8 |
+| 최종 사용 | | 4 | 4 | 7 (구현 점검만) |
 
-의자 0c_3f3
+- **PartNeXt 연결 방법** : GLB 안의 mesh 순서가 주석의 mesh 번호와 같고, 면 수도 mesh마다 일치함. 하위 부위는 계층의 첫 단계(좌판·등받이·받침 등)로 합침. 점검한 1,867개 중 13개는 mesh가 아닌 선 데이터가 섞여 있었고, 28개는 면 수가 주석과 달라 제외
+- **텍스처가 없는 형상이 많음** : 면 수까지 맞는 1,826개 중 모든 부위에 텍스처 이미지가 있는 것은 837개(46%). 나머지는 재질 색 하나만 있어 정답 색은 있지만 무늬가 없음. 의자에서 특히 적음(369개 중 130개)
+- **부위 대응표** : 의자는 Seat(좌판)가 목표 부위, Backrest(등받이)·Base(다리·받침)가 보호 부위. 조명은 Lamp Head(갓)가 목표 부위, Lamp Pole(기둥)·Base(받침)가 보호 부위. Lamp Arm·Other는 둘 다 아님. PartNeXt에는 자동차 범주가 없음
+- **후보에서 빠진 이유** : 의자 11개 중 7개, 조명 21개 중 11개는 목표·보호 부위에 텍스처가 없거나 부족함(면 비율 90% 미만). 그 밖에 조명 4개는 두 부위가 함께 전경의 5% 이상 보이는 시점이 없었고, 1개는 면 수 불일치, 1개는 갓 라벨이 없음
+- **이용 조건** : PartNeXt는 CC BY 4.0이고 원본 자산(Objaverse·ABO·3D-FUTURE)별 조건을 함께 따름. PartObjaverse-Tiny는 CC BY-NC 4.0
+- **reference A·B** : A는 원래 텍스처를 그대로 렌더한 것. B는 목표 부위 표면색을 Lab에서 같은 양만큼 옮긴 것으로, 무늬는 그대로 두고 평균만 목표 색으로 바꿈(목표 색은 원래 목표·보호 부위 색에서 가장 먼 것). 조명은 3DCoMPaT++와 같음. 8개 모두 목표 부위 밖 픽셀 변화 0, 경계 바로 바깥 1~2픽셀 띠도 변화 0
 
-| | GT | TRELLIS.2 | ③ | ③+보호 부위만 전역 차단 (30개) |
-| :-- | :-: | :-: | :-: | :-: |
-| reference A | <video src="https://github.com/user-attachments/assets/82770f63-ca74-45f2-9fc6-a5ad46d8d745" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/630c79e4-1fd7-4bd9-a953-1fb9a8eed1bc" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/84eeb70d-3b31-4830-babd-61943f23b8fd" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/7722284c-46a9-41ae-9158-a55ffc32bc64" width="300" controls loop muted preload="metadata"></video> |
-| reference B | <video src="https://github.com/user-attachments/assets/377729e3-811a-4777-8713-8c736a951f19" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/5a1d7b47-c37a-4b5e-adda-db07001b642c" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/dadefa96-55d1-4a8f-8d72-6b3baf7cc793" width="300" controls loop muted preload="metadata"></video> | <video src="https://github.com/user-attachments/assets/fb222170-c0e1-49a9-bd47-45e5d0ca9570" width="300" controls loop muted preload="metadata"></video> |
+| 형상 | B 색 | 3D 토큰 | 픽셀 일치 | 배경 패치 (4,096개 중) |
+| :-- | :-- | :-: | :-: | :-: |
+| 의자 ef90ce3a | 노랑 | 5,994 | 99.98% | 3,058 |
+| 의자 66cd0aab | 파랑 | 5,634 | 99.95% | 3,318 |
+| 의자 480e4c35 | 파랑 | 13,940 | 99.93% | 2,731 |
+| 의자 d78089a6 | 노랑 | 6,407 | 99.89% | 2,994 |
+| 조명 1b5ec2ec | 자홍 | 1,418 | 99.89% | 3,871 |
+| 조명 7664695f | 노랑 | 1,329 | 99.89% | 3,743 |
+| 조명 c55bda37 | 파랑 | 6,446 | 99.45% | 2,664 |
+| 조명 4d6d4dc8 | 자홍 | 1,831 | 99.53% | 3,576 |
 
-### 3-5. 설계 지표(L_spill)로 다시 보기
+라벨 검사는 2절과 같고 8개 모두 통과함. 검사 항목은 빈 토큰, 면적 포착, 픽셀 일치, 부위 번호를 바꿔도 참조 허용 관계가 같은지, 모든 행에 참조 가능한 열이 있는지임.
 
-배경을 연 결과 전체(2-4, 3-2~3-4)에 설계 지표를 그대로 계산. 같은 seed의 A 결과·B 결과 쌍으로 계산해 seed 3개 평균. GT A·B 쌍을 넣으면 모두 0, 모든 실행에서 수치 오류 없음.
+### 6-2. 원래 텍스처(A)에서 목표 부위가 유지되는가
+
+조건은 TRELLIS.2, ③, ③+16+28번, ③+짝수 15개 4가지로, 형상마다 reference 2장 × seed 3개(42, 0, 1)씩 모두 192회 생성함. 수치 오류는 한 번도 없었음.
+
+| 형상 | 목표 GT 오차 A | 무늬 오차 | 목표 변화량 : 정답 / 생성 |
+| :-- | :-: | :-: | :-: |
+| 의자 ef90ce3a | 11.8 / 11.8 / 14.6 / **16.8** | 1.90 / 1.86 / 1.86 / 1.97 | 73 / 53 · 53 · 53 · **37** |
+| 의자 66cd0aab | 17.0 / 18.2 / 17.8 / 20.3 | 11.97 / 11.93 / 11.90 / 11.94 | 39 / 31 · 31 · 33 · 27 |
+| 의자 480e4c35 | 11.6 / 12.9 / 14.3 / 15.5 | 1.18 / 1.15 / 1.12 / 1.28 | 54 / 54 · 54 · 54 · **45** |
+| 의자 d78089a6 | 17.3 / 16.6 / 16.2 / **20.9** | 1.82 / 1.81 / 1.87 / **2.34** | 35 / 20 · 21 · 21 · **13** |
+| 조명 1b5ec2ec | 20.4 / 21.0 / 19.9 / 23.5 | 3.04 / 3.02 / 3.07 / 2.91 | 30 / 27 · 27 · 28 · 31 |
+| 조명 7664695f | 12.2 / 12.8 / 13.2 / 15.2 | 6.69 / 6.61 / 6.53 / 6.72 | 53 / 70 · 70 · 71 · 66 |
+| 조명 c55bda37 | 2.3 / 2.5 / 3.1 / **6.3** | 0.82 / 0.82 / 0.84 / 0.90 | 45 / 38 · 37 · 37 · 35 |
+| 조명 4d6d4dc8 | 5.6 / 6.0 / 6.1 / 7.5 | 0.74 / 0.75 / 0.74 / 0.85 | 40 / 39 · 39 · 41 · 34 |
+
+(각 칸은 TRELLIS.2 / ③ / ③+16+28번 / ③+짝수 15개 순서, seed 3개 평균. 무늬 오차는 목표 부위 밝기 기울기의 가로·세로 평균으로 A·B 평균. 목표 변화량은 목표 부위의 ΔE00(A, B)로, 정답 쌍 값 다음에 생성 결과를 조건 순서대로 적음)
+
+- **③은 원래 텍스처에서도 TRELLIS.2와 거의 같음** : 8개 모두 목표 GT 오차가 TRELLIS.2보다 최대 1.3 높고, 무늬 오차 차이는 0.1 미만. 3DCoMPaT++(3-4절)와 같은 결론
+- **③+16+28번도 무늬는 유지** : 무늬 오차는 같고, 목표 GT 오차가 의자 두 개에서 2.7~2.8 오름(ef90ce3a 11.8 → 14.6, 480e4c35 11.6 → 14.3)
+- **③+짝수 15개는 여기서도 목표 부위를 덜 따라감** : 목표 GT 오차가 8개 모두 오르고(+1.9~+5.0), 생성 결과의 A·B 차이가 줄어 reference 변화를 덜 반영함(ef90ce3a 53 → 37, d78089a6 21 → 13). d78089a6은 B 좌판의 노랑이 회갈색으로 빠지고 무늬 오차도 1.8 → 2.3. 4절 줄무늬에서 무늬를 뭉갠 것과 같은 방향
+- **복잡한 원래 무늬는 TRELLIS.2도 재현하지 못함** : 66cd0aab의 좌판 그물 무늬는 모든 조건에서 무늬 오차가 12 정도(다른 형상은 1~7). 이 무늬는 ③을 써도 TRELLIS.2보다 나빠지지 않지만, 애초에 원래 무늬 보존을 비교할 만큼 재현되지 않음
+
+**reference 시점 이미지 (seed 42, 0, 1)** : 3절과 같은 방식(생성 기본색을 reference와 같은 Lambert 조명으로 칠해 reference 시점에서 본 것). 의자 4개, 조명 4개 순서
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/ext_chair_seed42.jpg" width="1000">
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/ext_lamp_seed42.jpg" width="1000">
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/ext_chair_seed0.jpg" width="1000">
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/ext_lamp_seed0.jpg" width="1000">
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/ext_chair_seed1.jpg" width="1000">
+
+<img src="../../docs/assets/meetings/20261216/seed_grids/ext_lamp_seed1.jpg" width="1000">
+
+### 6-3. 한 부위 색을 바꾼 B에서 침범
+
+| 형상 | seed 잡음 | TRELLIS.2 | ③ | ③+16+28번 | ③+짝수 15개 | L_spill |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| 의자 ef90ce3a | 3.8 | −1.2 (−4.1) | −1.6 (−4.3) | −1.3 (−2.4) | −0.2 (−2.8) | 3.3 / 4.1 / 5.0 / 4.6 |
+| 의자 66cd0aab | 3.0 | **+4.1 (+2.2)** | +1.5 (−0.0) | +2.2 (+0.4) | +2.7 (−1.6) | 8.3 / 6.7 / 7.2 / 6.8 |
+| 의자 480e4c35 | 18.7 | +0.8 (−13.7) | −0.3 (−15.4) | −0.7 (−17.0) | +1.7 (−16.2) | 5.8 / 7.3 / 7.4 / 7.2 |
+| 의자 d78089a6 | 1.4 | −2.7 (−3.6) | −3.2 (−4.2) | −3.1 (−4.5) | −2.6 (−4.2) | 3.4 / 3.7 / 3.9 / 5.3 |
+| 조명 1b5ec2ec | 1.7 | +0.3 (−1.1) | +0.1 (−1.2) | −0.1 (−2.3) | −0.4 (−2.8) | 3.8 / 5.2 / 5.3 / 3.3 |
+| 조명 7664695f | 3.4 | +2.6 (−1.1) | −1.0 (−3.1) | −1.5 (−5.0) | −0.2 (−2.4) | 6.7 / 2.9 / 3.7 / 3.4 |
+| 조명 c55bda37 | 3.7 | **+7.4 (+4.9)** | +5.5 (+2.8) | +3.5 (+0.4) | +4.7 (+1.8) | 10.2 / 15.3 / 19.0 / 21.0 |
+| 조명 4d6d4dc8 | 0.2 | −0.1 (−0.2) | −0.1 (−0.3) | −0.3 (−0.8) | +0.2 (−2.1) | 2.1 / 1.6 / 2.4 / 3.1 |
+
+(조건 칸 = 보호 색조 이동 (A·B 사이 간격). seed 잡음은 TRELLIS.2 기준. L_spill은 TRELLIS.2 / ③ / ③+16+28번 / ③+짝수 15개 순서)
+
+- **TRELLIS.2에서 침범이 뚜렷한 것은 8개 중 2개** : 색조 이동이 seed 잡음보다 크고 seed 3개끼리 A·B가 겹치지 않음
+  - 조명 c55bda37 : 갓이 흰색에서 파랑으로 바뀌면 받침이 짙은 갈색에서 회색 쪽으로 감(+7.4)
+  - 의자 66cd0aab : 좌판이 파랑으로 바뀌면 좌판에 이어진 앞다리가 보라색으로 물듦(+4.1)
+- **③은 두 형상 모두 색조 이동을 줄임** : c55bda37 +7.4 → +5.5(74%), 66cd0aab +4.1 → +1.5(36%, A·B가 겹치기 시작함). ③+16+28번은 c55bda37에서 더 줄지만(+3.5, 48%) 66cd0aab에서는 ③보다 덜 줄었음(+2.2)
+- **c55bda37은 색조는 줄었지만 보호 부위 변화 자체는 커짐** : L_spill이 10.2 → 15.3(③) → 19.0(③+16+28번)으로 오르고, 대부분이 밝기 차이임(11.3 → 16.1 → 20.2). ③ 계열에서는 B의 받침이 더 밝은 회색이 됨. 그래서 색이 넘어오는 것은 줄었지만 받침이 A와 같게 유지된 것은 아님
+- **나머지 6개는 TRELLIS.2에서도 침범이 seed 잡음 안이고, 조건을 바꿔도 마찬가지**. 480e4c35는 B에서 등받이·다리가 살구색으로 바뀌지만, 파랑과 반대 방향이라 색조 이동은 작음. 이 형상은 A의 seed끼리도 색이 크게 달라 seed 잡음이 18.7
+- **실패** : 수치 오류 0/192. 노이즈 기준(형상별 TRELLIS.2 최댓값의 1.5배)으로는 4d6d4dc8의 ③과 ③+16+28번에서 1회씩 잡힘. 다만 이 형상은 정답 받침이 거의 균일한 검정이라 비율이 크게 흔들리는 것이고(TRELLIS.2도 5.5), 그림에서는 노이즈가 보이지 않음
+
+### 6-4. PartObjaverse-Tiny : 구현 점검
+
+- **면 순서** : GLB를 장면 순서대로 합치면 200개 모두 면별 의미 라벨과 면 수가 일치함
+- **부위 지정** : 범주가 의자·조명이 아니라서 목표·보호 부위를 자동으로 고름. 두 부위가 모두 전경의 5% 이상 보이고 서로 맞닿은 쌍 중에서, 더 큰 부위를 목표로 함
+- **결과** : 범주 8개에서 1개씩 쌍을 만들어 7개가 라벨 검사를 통과함. 건물 1개(4d33f78f)는 3D 토큰이 표면 면적의 99.95%만 담아 기준에 못 미쳐 제외. 통과한 7개는 픽셀 일치 99.68~99.98%, 3D 토큰 4,928~26,132개
+
+| 형상 | 범주 | 목표 → 보호 | 3D 토큰 | 픽셀 일치 |
+| :-- | :-- | :-- | :-: | :-: |
+| d1a5633c | 생활용품 | Body → Screen | 23,302 | 99.94% |
+| 98c26e7d | 탈것 | Block → Body | 8,812 | 99.82% |
+| 55489958 | 인물 | Leg → Foot | 4,928 | 99.68% |
+| b7fce300 | 전자기기 | Body → Leg | 24,398 | 99.88% |
+| 53d9d21f | 동물 | Head → Body | 7,682 | 99.82% |
+| 186ecaa3 | 식물 | Grassland → Trunk | 9,083 | 99.98% |
+| 0c4e4a0b | 음식 | Box → Crushed Cookies | 26,132 | 99.81% |
+
+- **생성** : 연구 계획에서 Tiny는 구현 점검용이라 비교 생성은 하지 않음. TRELLIS.2로 3개 형상(d1a5633c, 98c26e7d, 55489958)을 reference 2장 × seed 3개씩 돌려, 불러오기부터 평가까지 끝까지 도는 것만 확인함(수치 오류 없음)
+
+---
+
+## 7. 설계 지표(L_spill)로 정리
+
+연구 계획의 설계 지표를 3DCoMPaT++에서 배경을 연 결과 전체(3-4, 5-2~5-3)에 그대로 계산함. 같은 seed의 A 결과와 B 결과를 한 쌍으로 계산한 뒤 seed 3개를 평균. 줄무늬(4절)와 PartNeXt(6절)도 같은 정의로 계산했고, 결과는 표 아래에 정리함.
 
 - **L_spill** = 보호 부위 ΔE00(A 결과, B 결과) 평균. 괄호 = seed 잡음(같은 reference의 다른 seed 결과끼리 같은 값)
 - **색조 / 밝기** : L_spill을 밝기를 뺀 ΔE00과 |ΔL\*|로 나눈 것
 - **경계 인접 / 내부** : 목표 부위까지 거리가 대각선 1% 미만 / 이상인 보호 부위 표면점
-- **가려진 면** : 64개 방향 어디서도 안 보이는 보호 부위 표면점(나머지 열은 모든 표면점)
-- **목표 GT 오차** : 목표 부위 ΔE00(생성, GT), A·B 평균. **무늬 오차** : reference 시점 목표 부위 안 밝기 기울기의 |생성 − GT|
+- **참조 시점 보임 / 가려짐** : 연구 계획의 가시성 정의(참조 시점에서 그 표면이 보이는지)로 나눈 것. 가려짐에는 다른 시점에서만 보이는 면과 어디서도 안 보이는 면이 모두 들어감. 참조 시점에서 보이는 보호 부위는 의자·조명이 41~42%, 자동차가 11~15%
+- **목표 GT 오차** : 목표 부위 ΔE00(생성, GT), A·B 평균. **무늬 오차** : reference 시점에서 목표 부위 안 밝기 기울기의 |생성 − GT|, 가로·세로 평균
+- **목표 변화량** : 목표 부위 ΔE00(A 결과, B 결과). 정답 쌍의 같은 값과 나란히 적음. reference를 바꾼 만큼 목표 부위가 따라 바뀌는지 봄
+- **검산 2줄** : GT 쌍을 그대로 넣은 것과, A의 정답을 A·B 결과 양쪽에 복사한 것(입력 변화에 전혀 반응하지 않는 모델에 해당)
 
-| 형상 | 조건 | L_spill (seed 잡음) | 색조 / 밝기 | 경계 인접 / 내부 | 가려진 면 | 목표 GT 오차 | 무늬 오차 |
-| :-- | :-- | :-: | :-: | :-: | :-: | :-: | :-: |
-| 의자 0c_000 | TRELLIS.2 | 7.7 (5.9) | 1.2 / 10.7 | 10.7 / 7.6 | 11.5 | 8.7 | 2.5 |
-|  | ③ | 7.6 (6.4) | 1.1 / 10.6 | 10.6 / 7.5 | 11.1 | 8.9 | 2.5 |
-|  | ③+16번 | 8.0 (6.0) | 1.2 / 11.1 | 10.9 / 7.9 | 12.3 | 9.1 | 2.6 |
-|  | ③+28번 | 7.5 (6.7) | 1.5 / 10.4 | 10.6 / 7.4 | 11.4 | 8.8 | 2.5 |
-|  | ③+16+28번 | 7.7 (6.3) | 1.4 / 10.7 | 10.8 / 7.6 | 12.2 | 9.0 | 2.5 |
-|  | ③+짝수 15개 | 7.4 (8.0) | 1.4 / 9.6 | 10.4 / 7.3 | 11.7 | 13.0 | 3.7 |
-| 조명 18_011 | TRELLIS.2 | 7.6 (9.1) | 1.5 / 7.2 | 9.5 / 7.6 | 9.8 | 16.2 | 0.8 |
-|  | ③ | 10.9 (9.3) | 1.6 / 10.7 | 12.1 / 10.8 | 11.5 | 16.6 | 0.8 |
-|  | ③+16번 | 11.8 (9.3) | 1.4 / 12.0 | 14.1 / 11.8 | 13.6 | 17.2 | 0.8 |
-|  | ③+28번 | 10.9 (9.5) | 2.5 / 10.6 | 11.6 / 10.9 | 11.4 | 15.2 | 0.8 |
-|  | ③+16+28번 | 11.4 (8.9) | 1.6 / 12.0 | 13.5 / 11.4 | 13.4 | 15.8 | 0.8 |
-|  | ③+짝수 15개 | 7.7 (9.9) | 2.8 / 7.6 | 11.8 / 7.7 | 13.7 | 18.3 | 0.9 |
-| 자동차 0b_001 | TRELLIS.2 | 8.9 (24.6) | 2.9 / 9.5 | 9.1 / 8.9 | 9.0 | 12.0 | 0.9 |
-|  | ③ | 8.8 (26.4) | 3.4 / 8.8 | 9.2 / 8.7 | 8.8 | 11.3 | 0.9 |
-|  | ③+16번 | 8.1 (27.5) | 3.3 / 8.1 | 9.3 / 8.0 | 7.9 | 12.3 | 0.9 |
-|  | ③+28번 | 9.0 (25.4) | 4.1 / 8.6 | 9.8 / 8.9 | 9.0 | 11.0 | 0.9 |
-|  | ③+16+28번 | 8.5 (26.5) | 4.0 / 8.1 | 9.7 / 8.4 | 8.3 | 11.9 | 0.9 |
-|  | ③+짝수 15개 | 12.2 (14.1) | 9.6 / 7.3 | 10.8 / 12.3 | 11.9 | 20.4 | 1.3 |
-| 자동차 0b_026 | TRELLIS.2 | 13.2 (10.5) | 12.5 / 6.7 | 13.1 / 13.2 | 13.5 | 18.3 | 4.7 |
-|  | ③ | 12.8 (9.8) | 12.4 / 5.2 | 12.5 / 12.9 | 13.2 | 17.8 | 4.6 |
-|  | ③+16번 | 14.1 (10.4) | 13.6 / 4.6 | 13.1 / 14.3 | 14.1 | 18.4 | 4.7 |
-|  | ③+28번 | 13.7 (10.0) | 13.1 / 5.9 | 13.4 / 13.7 | 14.1 | 17.0 | 4.5 |
-|  | ③+16+28번 | 15.1 (10.6) | 14.6 / 5.5 | 14.4 / 15.2 | 15.2 | 17.5 | 4.7 |
-|  | ③+짝수 15개 | 14.8 (9.3) | 14.6 / 4.4 | 14.4 / 15.0 | 14.8 | 19.6 | 4.4 |
-|  | ③+전역 전부 차단 | 8.3 (13.8) | 7.8 / 3.9 | 8.2 / 8.3 | 8.2 | 34.2 | 9.4 |
-|  | ③+self 제한 | 22.9 (15.0) | 22.4 / 5.5 | 23.5 / 22.8 | 25.1 | 18.0 | 4.6 |
-|  | **③+보호 부위만 전역 차단 (30개)** | **7.6** (11.7) | 7.4 / 2.1 | 8.1 / 7.5 | 7.8 | 20.2 | 4.8 |
-|  | ③+보호 부위만 전역 차단 (16+28번) | 13.4 (10.4) | 13.0 / 4.8 | 12.9 / 13.6 | 13.8 | 17.4 | 4.5 |
-| 자동차 0b_009 | TRELLIS.2 | 7.1 (7.0) | 5.5 / 5.4 | 10.8 / 6.5 | 6.0 | 14.5 | 2.5 |
-|  | ③ | 8.7 (7.9) | 7.3 / 5.6 | 12.2 / 8.2 | 7.4 | 13.7 | 2.5 |
-|  | ③+보호 부위만 전역 차단 (30개) | 6.3 (12.0) | 5.2 / 4.7 | 6.6 / 6.3 | 6.3 | 14.5 | 2.6 |
-| 의자 0c_3f3 | TRELLIS.2 | 6.7 (12.4) | 5.0 / 5.3 | 8.3 / 6.7 | 2.0 | 26.9 | 9.8 |
-|  | **③** | **3.5** (11.0) | 3.0 / 2.2 | 5.7 / 3.5 | 2.0 | 26.6 | 10.2 |
-|  | ③+보호 부위만 전역 차단 (30개) | 5.2 (15.6) | 4.6 / 2.8 | 6.0 / 5.2 | 5.1 | 36.4 | 14.0 |
+| 형상 | 조건 | L_spill (seed 잡음) | 색조 / 밝기 | 경계 인접 / 내부 | 참조 시점 보임 / 가려짐 | 목표 GT 오차 | 무늬 오차 | 목표 변화량 생성 / 정답 |
+| :-- | :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| 의자 0c_000 | GT 쌍 (검산) | 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 | 0.0 | 45 / 45 |
+|  | A 정답 복사 (검산) | 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 22.7 | – | 0 / 45 |
+|  | TRELLIS.2 | 7.7 (5.9) | 1.2 / 10.7 | 10.7 / 7.6 | 7.4 / 8.0 | 8.7 | 2.5 | 38 / 45 |
+|  | ③ | 7.6 (6.4) | 1.1 / 10.6 | 10.6 / 7.5 | 7.3 / 7.8 | 8.9 | 2.5 | 38 / 45 |
+|  | ③+16번 | 8.0 (6.0) | 1.2 / 11.1 | 10.9 / 7.9 | 7.8 / 8.1 | 9.1 | 2.6 | 38 / 45 |
+|  | ③+28번 | 7.5 (6.7) | 1.5 / 10.4 | 10.6 / 7.4 | 7.2 / 7.7 | 8.8 | 2.5 | 38 / 45 |
+|  | ③+16+28번 | 7.7 (6.3) | 1.4 / 10.7 | 10.8 / 7.6 | 7.5 / 7.9 | 9.0 | 2.5 | 38 / 45 |
+|  | ③+짝수 15개 | 7.4 (8.0) | 1.4 / 9.6 | 10.4 / 7.3 | 7.1 / 7.7 | 13.0 | 3.7 | 33 / 45 |
+| 조명 18_011 | GT 쌍 (검산) | 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 | 0.0 | 31 / 31 |
+|  | A 정답 복사 (검산) | 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 15.5 | – | 0 / 31 |
+|  | TRELLIS.2 | 7.6 (9.1) | 1.5 / 7.2 | 9.5 / 7.6 | 7.1 / 8.0 | 16.2 | 0.8 | 40 / 31 |
+|  | ③ | 10.9 (9.3) | 1.6 / 10.7 | 12.1 / 10.8 | 10.5 / 11.1 | 16.6 | 0.8 | 41 / 31 |
+|  | ③+16번 | 11.8 (9.3) | 1.4 / 12.0 | 14.1 / 11.8 | 11.5 / 12.0 | 17.2 | 0.8 | 41 / 31 |
+|  | ③+28번 | 10.9 (9.5) | 2.5 / 10.6 | 11.6 / 10.9 | 10.6 / 11.2 | 15.2 | 0.8 | 39 / 31 |
+|  | ③+16+28번 | 11.4 (8.9) | 1.6 / 12.0 | 13.5 / 11.4 | 11.3 / 11.4 | 15.8 | 0.8 | 40 / 31 |
+|  | ③+짝수 15개 | 7.7 (9.9) | 2.8 / 7.6 | 11.8 / 7.7 | 7.7 / 7.8 | 18.3 | 0.9 | 39 / 31 |
+| 자동차 0b_001 | GT 쌍 (검산) | 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 | 0.0 | 85 / 85 |
+|  | A 정답 복사 (검산) | 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 42.5 | – | 0 / 85 |
+|  | TRELLIS.2 | 8.9 (24.6) | 2.9 / 9.5 | 9.1 / 8.9 | 8.0 / 9.1 | 12.0 | 0.9 | 58 / 85 |
+|  | ③ | 8.8 (26.4) | 3.4 / 8.8 | 9.2 / 8.7 | 7.8 / 8.9 | 11.3 | 0.9 | 59 / 85 |
+|  | ③+16번 | 8.1 (27.5) | 3.3 / 8.1 | 9.3 / 8.0 | 7.3 / 8.2 | 12.3 | 0.9 | 57 / 85 |
+|  | ③+28번 | 9.0 (25.4) | 4.1 / 8.6 | 9.8 / 8.9 | 8.1 / 9.1 | 11.0 | 0.9 | 61 / 85 |
+|  | ③+16+28번 | 8.5 (26.5) | 4.0 / 8.1 | 9.7 / 8.4 | 7.7 / 8.6 | 11.9 | 0.9 | 58 / 85 |
+|  | ③+짝수 15개 | 12.2 (14.1) | 9.6 / 7.3 | 10.8 / 12.3 | 12.5 / 12.2 | 20.4 | 1.3 | 42 / 85 |
+| 자동차 0b_026 | GT 쌍 (검산) | 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 | 0.0 | 48 / 48 |
+|  | A 정답 복사 (검산) | 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 0.0 / 0.0 | 24.0 | – | 0 / 48 |
+|  | TRELLIS.2 | 13.2 (10.5) | 12.5 / 6.7 | 13.1 / 13.2 | 13.5 / 13.1 | 18.3 | 4.7 | 32 / 48 |
+|  | ③ | 12.8 (9.8) | 12.4 / 5.2 | 12.5 / 12.9 | 13.2 / 12.8 | 17.8 | 4.6 | 33 / 48 |
+|  | ③+16번 | 14.1 (10.4) | 13.6 / 4.6 | 13.1 / 14.3 | 14.5 / 14.0 | 18.4 | 4.7 | 35 / 48 |
+|  | ③+28번 | 13.7 (10.0) | 13.1 / 5.9 | 13.4 / 13.7 | 14.0 / 13.6 | 17.0 | 4.5 | 36 / 48 |
+|  | ③+16+28번 | 15.1 (10.6) | 14.6 / 5.5 | 14.4 / 15.2 | 15.4 / 15.0 | 17.5 | 4.7 | 38 / 48 |
+|  | ③+짝수 15개 | 14.8 (9.3) | 14.6 / 4.4 | 14.4 / 15.0 | 15.0 / 14.8 | 19.6 | 4.4 | 31 / 48 |
+|  | ③+전역 전부 차단 | 8.3 (13.8) | 7.8 / 3.9 | 8.2 / 8.3 | 8.3 / 8.3 | 34.2 | 9.4 | 9 / 48 |
+|  | ③+self 제한 | 22.9 (15.0) | 22.4 / 5.5 | 23.5 / 22.8 | 22.7 / 22.9 | 18.0 | 4.6 | 31 / 48 |
+|  | ③+바퀴만 전역 차단 (30개) | 7.6 (11.7) | 7.4 / 2.1 | 8.1 / 7.5 | 7.5 / 7.6 | 20.2 | 4.8 | 31 / 48 |
+|  | ③+바퀴만 전역 차단 (16+28번) | 13.4 (10.4) | 13.0 / 4.8 | 12.9 / 13.6 | 13.8 / 13.4 | 17.4 | 4.5 | 33 / 48 |
 
-- **일반 물체 3개(2-4)의 L_spill 7~12는 대부분 밝기 변화** (색조 1~4). 조명 ③ 계열에서 7.6 → 10.9~11.8로 오른 것도 밝기(7.2 → 10.6~12.0)라 색조 이동과 같은 결론(침범 없음). 예외는 자동차 ③+짝수 15개(색조 9.6), 2-4의 침범 +13.2와 일치
-- **0b_026은 L_spill이 거의 색조** (13.2 중 12.5) → 실제 침범. 보호 부위만 전역 차단(30개) 13.2 → 7.6(−42%)으로 색조 이동(44%)과 같은 결과. 전역 전부 차단도 8.3이지만 목표 GT 오차 18.3 → 34.2, 무늬 오차 4.7 → 9.4로 생성이 무너진 결과. self 제한은 22.9로 커짐
-- **경계 인접과 내부가 비슷함** (0b_026 TRELLIS.2 13.1 / 13.2) → 경계에서 번지는 게 아니라 부위 전체가 이동(3-1과 같음). 0b_009 TRELLIS.2만 경계 인접이 큼(10.8 / 6.5)
-- **0c_3f3 ③은 6.7 → 3.5** 로 색조 이동 결론과 같음. 보호 부위만 전역 차단은 5.2지만 목표 GT 오차 26.9 → 36.4, 무늬 오차 9.8 → 14.0
+- **검산** : GT 쌍은 모든 지표가 0. A 정답을 복사하면 L_spill은 0이지만 목표 변화량이 0이 되고 목표 GT 오차가 정답 변화량의 절반(15.5~42.5)으로 커짐. 즉 L_spill만 보면 reference를 무시하는 모델이 가장 좋아 보임. 실제 예가 0b_026의 ③+전역 전부 차단으로, L_spill은 8.3으로 낮지만 목표 변화량이 48 중 9뿐임. 그래서 L_spill은 항상 목표 GT 오차·목표 변화량과 함께 봐야 함
+- **일반 물체 3개(3-4)의 L_spill 7~12는 대부분 밝기 변화** (색조 1~4). 조명 ③ 계열에서 7.6 → 10.9~11.8로 오른 것도 밝기(7.2 → 10.6~12.0)라 색조 이동과 같은 결론(침범 없음). 예외는 자동차 ③+짝수 15개(색조 9.6), 3-4의 침범 +13.2와 일치
+- **0b_026은 L_spill이 거의 색조** (13.2 중 12.5) → 실제 침범. 바퀴만 전역 차단(30개) 13.2 → 7.6(−42%)으로 색조 이동(44%)과 같은 결과(단, 바퀴 텍스처가 깨진 상태). 전역 전부 차단도 8.3이지만 목표 GT 오차 18.3 → 34.2, 무늬 오차 4.7 → 9.4로 생성이 무너진 결과. self 제한은 22.9로 커짐
+- **경계 인접과 내부, 참조 시점에서 보이는 면과 가려진 면이 모두 비슷함** (0b_026 TRELLIS.2 13.1 / 13.2, 13.5 / 13.1) → 경계에서 번지는 게 아니라 부위 전체가 이동(5-1과 같음). 다른 형상·조건에서도 보임 / 가려짐 차이는 1.1 이하라, 어느 가시성 정의로 봐도 결론이 같음
+- **목표 변화량** : TRELLIS.2도 정답만큼 바뀌지는 않음(의자 38 / 45, 자동차 58 / 85, 0b_026 32 / 48. 조명은 40 / 31로 더 바뀜). ③·③+16번·③+28번·③+16+28번은 TRELLIS.2와 ±6 안이고, ③+짝수 15개는 의자 33, 자동차 0b_001 42로 줄어 reference 변화를 덜 따라감
+- **보호 부위가 완전히 같은 쌍에서도 L_spill은 0이 아님** : 4절 줄무늬 쌍은 보호 부위가 A·B에서 같은데도 L_spill이 1.3~6.4(TRELLIS.2 1.8~6.4). 이 값이 "침범이 없을 때"의 기준선이고, 색만 바꾼 쌍의 7~9는 여기에 밝기 변화가 더해진 것
+- **PartNeXt(6-3)에서는 L_spill과 색조 이동이 엇갈린 형상이 있음** : 조명 c55bda37에서 ③ 계열은 색조 이동을 줄였지만(+7.4 → +3.5~+5.5) L_spill은 10.2 → 15.3~19.0으로 커짐(대부분 밝기). 색조 / 밝기를 나눠 보지 않으면 반대 결론이 나옴
+- **실패와 성공 쌍** : 3DCoMPaT++는 표의 모든 조건에서 수치 오류와 노이즈 실패가 0이라, 두 조건 모두 성공한 쌍이 형상·조건마다 seed 3쌍 전부. PartNeXt는 192회 중 수치 오류 0, 노이즈 기준으로 2회(4d6d4dc8, 그림상 정상, 6-3)
 - seed 잡음은 다른 seed끼리 비교라 같은 seed 쌍인 L_spill보다 큰 경우가 많음(자동차 0b_001 8.9 vs 24.6) → 침범 여부를 가르는 기준으로는 느슨함
+
+---
+
+## 8. 치아 모델 대조 실험
+
+(실험 진행 중)
 
 ---
 
