@@ -333,12 +333,12 @@ TRELLIS.2와 ③의 결과(reference A, seed 42)를 12/16 노트와 같은 PBR �
 
 ③에서 16·28번 block의 전역 토큰을 추가로 막고, 배경을 연 경우, 닫은 경우, 배경 값만 0으로 둔 경우를 각각 비교함.
 
-**PBR 영상** (reference A, seed 42). 윗줄 : reference A · ③ 배경 열림 · 배경 열림 + 16·28번 차단. 아랫줄 : TRELLIS.2 · ③ 배경 닫힘 · 배경 닫힘 + 16·28번 차단
+**PBR 영상** (reference A, seed 42). 윗줄 : reference A · ③ 배경 열림 · 배경 닫힘 · 배경 값 0. 아랫줄 : TRELLIS.2 · 윗줄의 세 조건에 각각 16·28번 차단을 더한 것
 
 | reference | 영상 |
 | :-- | :-- |
-| R01 | <video src="https://github.com/user-attachments/assets/f3db148e-9e08-4cae-a498-b560e46a8ef8" width="720" controls loop muted preload="metadata"></video> |
-| R11 | <video src="https://github.com/user-attachments/assets/75a5647c-93c6-4af7-ba32-6513e6fdf777" width="720" controls loop muted preload="metadata"></video> |
+| R01 | <video src="https://github.com/user-attachments/assets/0eee6a59-4878-49f5-bdcf-25d05b294d95" width="720" controls loop muted preload="metadata"></video> |
+| R11 | <video src="https://github.com/user-attachments/assets/3719a104-333a-4554-8703-4a811de14524" width="720" controls loop muted preload="metadata"></video> |
 
 <img src="../../docs/assets/meetings/20261219/invasion_global.png" width="800">
 
