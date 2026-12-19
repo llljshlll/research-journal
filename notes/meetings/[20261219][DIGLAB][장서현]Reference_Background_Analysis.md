@@ -211,6 +211,17 @@
 - **TRELLIS.2와 비교하면 seed 3개 모두 줄어든 것은 의자(R01·R11)와 조명(reference 4개)뿐** : 자동차 R01의 감소는 ③에서 늘어난 만큼을 일부 되돌린 것이라 TRELLIS.2보다 낮지 않음. 의자와 조명은 목표 반응도 seed 3개 모두 0.05-0.12 낮아져(③ 대비), 편집이 약해진 영향이 섞였을 수 있음
 - **대신 보호 부위에 얼룩이 늘어남** : reference A 결과 기준으로 19개 중 18개 reference에서 seed 3개 모두 증가. 수치로는 늘지만, PBR 렌더에서 눈에 띄는 것은 조명 받침의 어두운 줄무늬 정도
 
+**치아 모델 PBR 영상** (reference A, seed 42). 윗줄 : reference A · TRELLIS.2. 아랫줄 : ③ 배경 열림 · ③ 배경 닫힘 · ③ 배경 값 0
+
+| reference | 영상 |
+| :-- | :-- |
+| R01 | <video src="https://github.com/user-attachments/assets/614ae1c0-0e83-4ae8-861a-0bb0fa2e75d5" width="720" controls loop muted preload="metadata"></video> |
+| R11 | <video src="https://github.com/user-attachments/assets/2dc2c3fe-9e89-488f-b361-db67fe0a8cb2" width="720" controls loop muted preload="metadata"></video> |
+
+배경을 닫으면 잇몸이 진한 빨강으로 변하지만, 배경 값 0에서는 배경 열림과 비슷함 (잇몸 a\*, seed 3개 평균 : R01 열림 32 · 닫힘 44 · 값 0 35, R11 열림 31 · 닫힘 46 · 값 0 33)
+
+**보호 부위 얼룩**
+
 <img src="../../docs/assets/meetings/20261219/noise_V0.png" width="560">
 
 (R01, seed 42. 오른쪽 두 열은 이웃한 픽셀과의 색차로, 밝을수록 얼룩이 큼. 바퀴살처럼 원래 있는 무늬도 밝게 나오므로 ③과 배경 값 0을 나란히 비교해야 함)
