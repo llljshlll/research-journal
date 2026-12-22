@@ -1,4 +1,4 @@
-# Part Appearance Transfer v2 : material·pattern·치아 hue·GT material은 원하는 부위로 가는가
+# Part Appearance Transfer : material·pattern·치아 hue·GT material은 원하는 부위로 가는가
 
 연구의 최종 목표는 사실적인 reference의 색상·재질·무늬를 원하는 부위에 정확히 전달하면서 다른 부위의 외관은 보존하는 것. 이번에는 지침서 순서대로 소파 재질 교환·셔츠 줄무늬, 치아·잇몸 독립 편집, 정답 재질 대조를 진행함. 
 
