@@ -1,6 +1,6 @@
 # Surface Adapter : 생성 결과 위에 부위 간 간섭을 줄이는 표면 보정을 학습
 
-TRELLIS.2와 ③의 출력 위에 작은 표면 보정 모델을 붙여 학습함. 목표는 reference의 목표 부위 외관(색·거칠기·무늬)은 더 정확히 전달하고, 다른 부위는 덜 움직이게 하는 것. 교수님 변경대로 치아 모델로 먼저 학습·평가함 : 치아 1개로 학습이 되는지 확인(2절), 치아 7개로 학습하고 안 쓴 3개로 평가(3절), 같은 모델로 realistic reference 평가(4절). 변경 전에 키트 기본값(소파로 학습, 치아로 평가)으로 돌린 결과는 범주 간 실험으로 5절에 둠
+TRELLIS.2와 ③의 출력 위에 작은 표면 보정 모델을 붙여 학습함. 목표는 reference의 목표 부위 외관(색·거칠기·무늬)은 더 정확히 전달하고, 다른 부위는 덜 움직이게 하는 것. 교수님 변경대로 치아 모델로 먼저 학습·평가함 : 치아 1개로 학습이 되는지 확인(2절), 치아 7개로 학습하고 안 쓴 3개로 평가(3절), 같은 모델로 평가 치아 3개와 lower의 realistic reference 평가(4절). 변경 전에 키트 기본값(소파로 학습, 치아로 평가)으로 돌린 결과는 범주 간 실험으로 5절에 둠
 
 ## 핵심
 
@@ -12,10 +12,14 @@ TRELLIS.2와 ③의 출력 위에 작은 표면 보정 모델을 붙여 학습�
    - TRELLIS.2와 ③의 차이를 입력에서 빼도 거의 같아서, 생성을 두 번 하는 이점도 아직 없음
 3. **평균색은 정답에 가깝게 맞추지만 무늬는 지움** (3절)
    - 줄무늬 재질에서 출력의 무늬 세기가 정답의 1/4 이하
-4. **realistic reference에서는 잇몸 반대 이동이 사라지지만, 색이 크게 밝아짐** (4·5절)
-   - 치아 색만 바꿨을 때 잇몸 반대 이동 −0.47 → 0.00, 잇몸색이 도는 치아 면적 10.4 → 0%
-   - 대신 치아·잇몸이 reference보다 훨씬 밝고 창백함(잇몸 밝기 reference 63, ③ 37, 제안 77)
-   - 학습 정답이 조명을 뺀 기본색이고 학습 reference는 단순한 합성 조명이라, 실제 사진 조명에서는 밝기를 과하게 올리는 것으로 보임. 소파로 학습한 모델도 소파·셔츠 reference에서 똑같이 바래고 결이 사라짐
+4. **realistic reference에서도 부위 간 간섭은 사라지고 전달은 커지지만, 색이 크게 밝아짐** (4·5절)
+   - 평가 치아 3개, 잇몸 색만 바꾼 reference : 잇몸이 바꾼 색을 따라간 정도 ③ 0.48 → 1.00, 치아 색 변화 2.80 → 0.22, 잇몸색이 도는 치아 면적 8.1 → 0%. 가려진 면도 같은 수준
+   - lower, 치아 색만 바꾼 reference : 잇몸 반대 이동 −0.47 → 0.00
+   - 대신 치아·잇몸이 reference보다 훨씬 밝고 창백함(평가 치아 3개 잇몸 밝기 reference 60, ③ 47, 제안 74). 소파로 학습한 모델도 소파·셔츠 reference에서 똑같이 바래고 결이 사라짐
+5. **같은 학습 데이터로 절대값만 학습한 비교 실행이 realistic reference 외관에 가장 가까움** (4절)
+   - 평가 치아 3개에서 밝기 치아 69·잇몸 61(reference 70·60). 치아 색 변화 0.69로 간섭도 ③의 1/4
+   - 편집 쌍 항(목표·보호)을 쓴 실행은 계수 지도 유무와 관계없이 모두 밝기가 +11\~14 넘침. 따라서 밝기 과다는 학습 정답·조명 차이만으로는 설명되지 않고, 편집 쌍 학습과 함께 나타남
+   - 다만 합성 재질에서는 절대값만이 보호 부위가 제안의 약 4배 움직임(1.01 vs 0.27)
 
 **용어**
 
@@ -27,7 +31,7 @@ TRELLIS.2와 ③의 출력 위에 작은 표면 보정 모델을 붙여 학습�
 - **보호 부위 변화** : 다른 부위만 바꿨을 때 이 부위의 출력이 움직인 색차(ΔE00). 0이 가장 좋음
 - **따라간 정도 / 잇몸 반대 이동 / 잇몸색 면적** : 12/22 노트와 같음. 정답이 없는 realistic reference에서 씀
 - **보이는 면 / 가려진 면** : reference 카메라에서 그 표면이 직접 보이는지
-- 모든 생성은 seed 42 한 회
+- 모든 생성은 seed 42 한 회. 4절 평가 치아 realistic reference만 이미 있는 seed 0·1·42 생성 결과를 다시 씀
 
 ## 1. 무엇을 학습하나
 
@@ -210,7 +214,96 @@ TRELLIS.2와 ③의 출력 위에 작은 표면 보정 모델을 붙여 학습�
 
 </details>
 
-## 4. realistic reference로 평가 (학습에 안 쓴 lower)
+## 4. realistic reference로 평가
+
+- 3절 모델을 realistic reference에 그대로 씀. 정답이 없어 12/22 노트 지표와, reference 대비 부위 평균 밝기·채도로 잼
+
+### 평가 치아 3개 : 잇몸 색만 바꾼 reference
+
+- reference : 12/19 노트의 치아 R01(기존 치아 실험에서 Gemini로 만든 realistic 이미지)과, 여기서 잇몸 색조만 옮긴 이미지(a\* +16, b\* −12, 밝기 그대로). 목표 부위는 잇몸, 보호 부위는 치아
+- 새로 생성하지 않고, 이미 있는 TRELLIS.2·③ 결과(초기값 seed 0·1·42)에 보정만 적용함. 치아별로 평균한 뒤 3개 평균
+
+| 평가 치아 3개 평균 | TRELLIS.2 | ③ | 평균색 보정 | 제안 | 계수 지도 제거 | 절대값만 |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| 잇몸 따라간 정도 (가려진 잇몸) | 0.49 (0.49) | 0.48 (0.48) | 1.00 (1.00) | **1.00 (1.00)** | 1.00 (1.00) | 0.92 (0.92) |
+| 치아 반대 이동 | −0.08 | −0.08 | 0.00 | 0.01 | 0.00 | −0.01 |
+| 치아 색 변화 ΔE00 (가려진 치아) | 2.91 (2.92) | 2.80 (2.84) | 2.31 (2.36) | **0.22 (0.28)** | 0.19 (0.24) | 0.69 (0.69) |
+| 잇몸색이 도는 치아 면적 (가려진 치아) | 10.2% (19.7%) | 8.1% (14.5%) | 14.7% (28.3%) | **0% (0%)** | 0% (0%) | 0.2% (0.3%) |
+| 치아 밝기 L\* (reference 70) | 63 | 65 | 65 | 82 | 81 | **69** |
+| 잇몸 밝기 L\* (reference 60) | 49 | 47 | 47 | 74 | 73 | **61** |
+| 치아 채도 C\* (reference 16) | 27 | 27 | 16 | 24 | 23 | 21 |
+| 잇몸 채도 C\* (reference 27) | 39 | 39 | 27 | 34 | 33 | 30 |
+
+- **간섭과 전달이 함께 좋아짐** : 잇몸에 바꾼 색이 거의 그대로 반영되고(③ 0.48 → 1.00), 치아 색 변화는 ③의 1/10 이하. 가려진 면도 같은 수준이고 치아 3개·초기값 3개 모두 같은 방향
+- 반응이 약해져 침범만 줄어든 경우가 아님. 잇몸 반응은 오히려 ③의 두 배
+- 평균색 보정은 따라간 정도는 1.00이지만 치아 색 변화가 크고, 잇몸색 면적은 ③보다 늘어남(8.1 → 14.7%)
+- **제안은 밝기가 틀림** : 치아 +12, 잇몸 +14로 reference보다 밝아 창백함. TRELLIS.2와 ③은 반대로 어둡고 채도가 높음(치아가 누렇고 잇몸이 진함)
+- **절대값만은 밝기·채도가 reference에 가장 가까움**. 간섭도 ③의 1/4이고 잇몸색 면적은 거의 0
+- 편집 쌍 항을 쓴 세 실행(제안, 계수 지도 제거, ③만 입력)은 밝기가 모두 같은 수준으로 넘침(③만 입력 치아 83, 잇몸 73)
+
+**평가 치아 3 (③의 잇몸색 면적이 가장 큰 치아)**
+
+| reference | 방법 | 앞니 정면 | 뒤쪽 |
+| :-: | :-- | :-: | :-: |
+| **잇몸만 바꿈**<br><img src="../../docs/assets/meetings/20261227/csa/ref_r01_01J4YSDX_B.png" width="150" alt="잇몸만 바꿈 reference"> | TRELLIS.2 | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_B_E0_labial.png" width="150" alt="잇몸만 바꿈, TRELLIS.2, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_B_E0_lingual.png" width="150" alt="잇몸만 바꿈, TRELLIS.2, 뒤쪽"> |
+|  | ③ | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_B_ON_labial.png" width="150" alt="잇몸만 바꿈, ③, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_B_ON_lingual.png" width="150" alt="잇몸만 바꿈, ③, 뒤쪽"> |
+|  | 제안 | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_B_projected_labial.png" width="150" alt="잇몸만 바꿈, 제안, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_B_projected_lingual.png" width="150" alt="잇몸만 바꿈, 제안, 뒤쪽"> |
+|  | 절대값만 | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_B_absolute_labial.png" width="150" alt="잇몸만 바꿈, 절대값만, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_B_absolute_lingual.png" width="150" alt="잇몸만 바꿈, 절대값만, 뒤쪽"> |
+
+- TRELLIS.2와 ③은 잇몸이 reference보다 붉고 진함. 제안은 치아·잇몸이 모두 하얗게 바램. 절대값만은 분홍 잇몸과 흰 치아가 reference와 가장 비슷함
+
+<details>
+<summary><b>다른 평가 치아, 원래 reference, 세부 수치</b></summary>
+
+**평가 치아 2 (3절 가장 잘 된 사례의 치아)**
+
+| reference | 방법 | 앞니 정면 | 뒤쪽 |
+| :-: | :-- | :-: | :-: |
+| **잇몸만 바꿈**<br><img src="../../docs/assets/meetings/20261227/csa/ref_r01_FJPU30RL_B.png" width="150" alt="잇몸만 바꿈 reference"> | TRELLIS.2 | <img src="../../docs/assets/meetings/20261227/csa/r01_FJPU30RL_B_E0_labial.png" width="150" alt="잇몸만 바꿈, TRELLIS.2, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_FJPU30RL_B_E0_lingual.png" width="150" alt="잇몸만 바꿈, TRELLIS.2, 뒤쪽"> |
+|  | ③ | <img src="../../docs/assets/meetings/20261227/csa/r01_FJPU30RL_B_ON_labial.png" width="150" alt="잇몸만 바꿈, ③, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_FJPU30RL_B_ON_lingual.png" width="150" alt="잇몸만 바꿈, ③, 뒤쪽"> |
+|  | 제안 | <img src="../../docs/assets/meetings/20261227/csa/r01_FJPU30RL_B_projected_labial.png" width="150" alt="잇몸만 바꿈, 제안, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_FJPU30RL_B_projected_lingual.png" width="150" alt="잇몸만 바꿈, 제안, 뒤쪽"> |
+|  | 절대값만 | <img src="../../docs/assets/meetings/20261227/csa/r01_FJPU30RL_B_absolute_labial.png" width="150" alt="잇몸만 바꿈, 절대값만, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_FJPU30RL_B_absolute_lingual.png" width="150" alt="잇몸만 바꿈, 절대값만, 뒤쪽"> |
+
+**평가 치아 1 (3절 가장 덜 된 사례의 치아)**
+
+| reference | 방법 | 앞니 정면 | 뒤쪽 |
+| :-: | :-- | :-: | :-: |
+| **잇몸만 바꿈**<br><img src="../../docs/assets/meetings/20261227/csa/ref_r01_0166M778_B.png" width="150" alt="잇몸만 바꿈 reference"> | TRELLIS.2 | <img src="../../docs/assets/meetings/20261227/csa/r01_0166M778_B_E0_labial.png" width="150" alt="잇몸만 바꿈, TRELLIS.2, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_0166M778_B_E0_lingual.png" width="150" alt="잇몸만 바꿈, TRELLIS.2, 뒤쪽"> |
+|  | ③ | <img src="../../docs/assets/meetings/20261227/csa/r01_0166M778_B_ON_labial.png" width="150" alt="잇몸만 바꿈, ③, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_0166M778_B_ON_lingual.png" width="150" alt="잇몸만 바꿈, ③, 뒤쪽"> |
+|  | 제안 | <img src="../../docs/assets/meetings/20261227/csa/r01_0166M778_B_projected_labial.png" width="150" alt="잇몸만 바꿈, 제안, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_0166M778_B_projected_lingual.png" width="150" alt="잇몸만 바꿈, 제안, 뒤쪽"> |
+|  | 절대값만 | <img src="../../docs/assets/meetings/20261227/csa/r01_0166M778_B_absolute_labial.png" width="150" alt="잇몸만 바꿈, 절대값만, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_0166M778_B_absolute_lingual.png" width="150" alt="잇몸만 바꿈, 절대값만, 뒤쪽"> |
+
+**평가 치아 3, 원래 reference**
+
+| reference | 방법 | 앞니 정면 | 뒤쪽 |
+| :-: | :-- | :-: | :-: |
+| **원래 reference**<br><img src="../../docs/assets/meetings/20261227/csa/ref_r01_01J4YSDX_A.png" width="150" alt="원래 reference reference"> | TRELLIS.2 | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_A_E0_labial.png" width="150" alt="원래 reference, TRELLIS.2, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_A_E0_lingual.png" width="150" alt="원래 reference, TRELLIS.2, 뒤쪽"> |
+|  | ③ | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_A_ON_labial.png" width="150" alt="원래 reference, ③, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_A_ON_lingual.png" width="150" alt="원래 reference, ③, 뒤쪽"> |
+|  | 제안 | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_A_projected_labial.png" width="150" alt="원래 reference, 제안, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_A_projected_lingual.png" width="150" alt="원래 reference, 제안, 뒤쪽"> |
+|  | 절대값만 | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_A_absolute_labial.png" width="150" alt="원래 reference, 절대값만, 앞니 정면"> | <img src="../../docs/assets/meetings/20261227/csa/r01_01J4YSDX_A_absolute_lingual.png" width="150" alt="원래 reference, 절대값만, 뒤쪽"> |
+
+**치아별 (③ / 제안 / 절대값만, 초기값 3개 평균)**
+
+| 평가 치아 | 잇몸 따라간 정도 | 치아 색 변화 | 잇몸색 면적 | 치아 밝기 (reference) | 잇몸 밝기 (reference) |
+| :-- | :-: | :-: | :-: | :-: | :-: |
+| 1 | 0.41 / 1.04 / 0.91 | 2.31 / 0.16 / 0.57 | 4.1 / 0 / 0.1% | 64 / 81 / 69 (69) | 48 / 71 / 60 (58) |
+| 2 | 0.55 / 0.94 / 0.94 | 2.55 / 0.22 / 0.73 | 8.1 / 0 / 0% | 61 / 82 / 67 (71) | 45 / 75 / 61 (63) |
+| 3 | 0.48 / 1.02 / 0.91 | 3.56 / 0.27 / 0.75 | 12.2 / 0 / 0.4% | 68 / 83 / 71 (71) | 49 / 74 / 62 (60) |
+
+**초기값별 치아 색 변화 (평가 치아 3개 평균, ③ → 제안)** : seed 0 2.69 → 0.20, seed 1 2.62 → 0.21, seed 42 3.11 → 0.23
+
+**다른 치아의 같은 reference (③ / 제안 / 절대값만)**
+
+| 치아 | 치아 색 변화 | 잇몸색 면적 | 치아 밝기 (reference) | 잇몸 밝기 (reference) |
+| :-- | :-: | :-: | :-: | :-: |
+| 학습 치아 7개 평균 | 2.13 / 0.17 / 0.59 | 9.0 / 0 / 0.1% | 64 / 85 / 72 (74) | 44 / 73 / 60 (59) |
+| lower (학습에 안 씀) | 4.04 / 0.33 / 0.93 | 16.0 / 0 / 0% | 61 / 84 / 74 (70) | 46 / 69 / 59 (54) |
+
+- 학습에 쓴 치아에서도 제안은 밝기가 +11\~15 넘침. 절대값만은 reference와 −2\~+5 차이
+
+</details>
+
+### lower : 치아만 / 잇몸만 바꾼 reference
 
 - 3절 모델을 12/22 노트의 realistic reference(정면·사선·위쪽, 치아만 / 잇몸만 바꾼 것)에 그대로 씀. 정답이 없어 12/22 지표로 잼
 
@@ -267,6 +360,7 @@ TRELLIS.2와 ③의 출력 위에 작은 표면 보정 모델을 붙여 학습�
 | :-- | :-: | :-: |
 | 치아 합성 재질 : 목표 부위 오차 / 보호 부위 변화 | 14.9 / 4.30 | 6.1 / 1.12 |
 | 치아 realistic reference : 잇몸 반대 이동 | −0.36 | −0.07 |
+| 평가 치아 3개 R01 : 치아 색 변화 / 잇몸 밝기 (reference 60) | 2.80 / 47 | 1.01 / 64 |
 | 소파 좌판 밝기 L\* (reference 26) | 15 | 53 |
 | 셔츠 앞판 밝기 L\* (reference 60) | 57 | 73 |
 | 소파 좌판 재질 구분 (가죽 / 패브릭) | 0.76 | 0.03 |
@@ -327,8 +421,8 @@ TRELLIS.2와 ③의 출력 위에 작은 표면 보정 모델을 붙여 학습�
 
 | 지침서 기준 | 이번 결과 |
 | :-- | :-- |
-| 목표 재질 전달과 보호 부위 보존이 함께 좋아지는가 | 합성 재질에서는 해당됨(치아 3/3, 가려진 면 포함). realistic reference에서는 간섭은 줄지만 밝기가 크게 틀어짐 |
-| 보호·목표 부위가 함께 둔해지면 실패 | 무늬는 해당됨. 평균색은 전달되지만 줄무늬와 결이 정답의 1/4 이하로 줄어듦 |
+| 목표 재질 전달과 보호 부위 보존이 함께 좋아지는가 | 합성 재질에서는 해당됨(치아 3/3, 가려진 면 포함). realistic reference에서는 간섭이 사라지고 바꾼 색도 더 따라가지만(평가 치아 3/3, 가려진 면 포함), 밝기가 크게 틀어짐. 밝기는 절대값만 학습한 실행이 가장 맞음 |
+| 보호·목표 부위가 함께 둔해지면 실패 | 색 반응은 해당 안 됨(realistic reference에서 잇몸 반응 ③ 0.48 → 1.00). 무늬는 해당됨. 평균색은 전달되지만 줄무늬와 결이 정답의 1/4 이하로 줄어듦 |
 | 계수 지도를 빼서 이점이 없으면 계수 학습의 기여를 주장하지 않음 | 이점 없음. 뺀 쪽이 색에서 조금 나음 → 기여 주장 보류 |
 | 생성 두 번의 비용 | ③만 입력과 거의 같아 아직 정당화 안 됨 |
 | 평균색만 보정한 결과가 동등하면 재질 전이 주장 보류 | 합성 재질에서는 제안이 평균색 보정보다 크게 나음(10.8 → 5.3). 다만 무늬 소실 때문에 재질 전이 주장은 보류 |
@@ -359,12 +453,12 @@ TRELLIS.2와 ③의 출력 위에 작은 표면 보정 모델을 붙여 학습�
 | 치아 분할 | 치아 모델 10개(lower 제외)를 무작위(seed 0)로 7 / 3. 학습 재질 묶음 index 0\~3, 평가 4\~7 |
 | 합성 reference | 위 45° 직교 렌더, 512px, 빛 두 개(GGX 근사), 그림자·간접광 없음, 금속성 0. 치아 11개 모두 preview로 시점·부위 확인 |
 | 정답 | 같은 재질 수식을 표면점 20만 개 위치에서 계산한 기본색(sRGB)과 거칠기. 가려진 면에도 정답 있음 |
-| 생성 수 / 실패 | 학습 확인 32회, 치아 7/3 320회, 소파 학습 pilot 64회 / 실패 0. 초기값 seed 42 |
+| 생성 수 / 실패 | 학습 확인 32회, 치아 7/3 320회, 소파 학습 pilot 64회 / 실패 0. 초기값 seed 42. 치아 R01 평가는 새 생성 없이 기존 결과(치아 11개 × 2장 × 2방법 × seed 0·1·42) 재사용 |
 | 학습 | 1,200회 갱신, 표면점 512개 × 네 장, AdamW 학습률 0.001, 학습 seed 47, 같은 초기화 |
-| 실행 시간 | 학습 확인 11.5분. 치아 7/3 전체 92분 : 생성 약 76분(샘플링만 49분), 학습 실행당 약 1.2분, 평가 실행당 약 1.7분. 소파 학습 pilot 22.6분 |
+| 실행 시간 | 학습 확인 11.5분. 치아 7/3 전체 92분 : 생성 약 76분(샘플링만 49분), 학습 실행당 약 1.2분, 평가 실행당 약 1.7분. 소파 학습 pilot 22.6분. 치아 R01 평가 8.4분(보정과 지표 계산만) |
 | reference 한 장 처리 | TRELLIS.2 약 9초 + ③ 약 10초(샘플링) + 보정 1\~2초. 치아 기준 |
 | 렌더 | 모든 방법을 같은 방식으로 그림 : 표면점 값을 512³ 복셀에 옮겨(같은 부위 점 4개 거리 가중 평균) 12/22 노트와 같은 조명·카메라로 PBR 렌더. 그래서 TRELLIS.2와 ③ 그림도 GLB 렌더보다 조금 부드러움 |
-| 미수행 | 소파·셔츠 같은 범주 안 학습·평가, 여러 초기값, 사람 판정, 외부 방법 비교 |
+| 미수행 | 소파·셔츠 같은 범주 안 학습·평가, 합성 재질에서 여러 초기값, 사람 판정, 외부 방법 비교 |
 | 환자 식별 정보 | 그림과 표에는 스캔 형상 렌더와 합성·realistic reference뿐 |
 
 </details>
