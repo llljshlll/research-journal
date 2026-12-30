@@ -405,12 +405,12 @@
 
 **학습 reference 예시**
 
-| | 원래 | 치아만 바꿈 | 잇몸만 바꿈 | 둘 다 바꿈 |
+| | Simple 합성 reference (색 묶음) | Realistic 합성 reference (복합 외관 편집) | 정답 base color (복합 외관 편집) | 같은 치아 메쉬의 R01 reference (평가 전용) |
 | :-- | :-: | :-: | :-: | :-: |
-| Simple 합성 reference (색 묶음) | <img src="../../docs/assets/meetings/20261227/csa/oldtrain_0_D00_ref.png" width="150" alt="Simple 합성, 원래"> | <img src="../../docs/assets/meetings/20261227/csa/oldtrain_0_D10_ref.png" width="150" alt="Simple 합성, 치아만 바꿈"> |  |  |
-| Realistic 합성 reference (복합 외관 편집) | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D00_ref.png" width="150" alt="Realistic 합성 복합 외관 편집, 원래"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D10_ref.png" width="150" alt="Realistic 합성 복합 외관 편집, 치아만 바꿈"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D01_ref.png" width="150" alt="Realistic 합성 복합 외관 편집, 잇몸만 바꿈"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D11_ref.png" width="150" alt="Realistic 합성 복합 외관 편집, 둘 다 바꿈"> |
-| 정답 base color (복합 외관 편집) | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D00_gt.png" width="150" alt="정답 복합 외관 편집, 원래"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D10_gt.png" width="150" alt="정답 복합 외관 편집, 치아만 바꿈"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D01_gt.png" width="150" alt="정답 복합 외관 편집, 잇몸만 바꿈"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D11_gt.png" width="150" alt="정답 복합 외관 편집, 둘 다 바꿈"> |
-| 같은 치아 메쉬의 R01 reference (평가 전용) | <img src="../../docs/assets/meetings/20261227/csa/ref_r01_211UTGV1_A.png" width="150" alt="R01 reference"> | | | |
+| 원래 | <img src="../../docs/assets/meetings/20261227/csa/oldtrain_0_D00_ref.png" width="150" alt="Simple 합성, 원래"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D00_ref.png" width="150" alt="Realistic 합성 복합 외관 편집, 원래"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D00_gt.png" width="150" alt="정답 복합 외관 편집, 원래"> | <img src="../../docs/assets/meetings/20261227/csa/ref_r01_211UTGV1_A.png" width="150" alt="R01 reference"> |
+| 치아만 바꿈 | <img src="../../docs/assets/meetings/20261227/csa/oldtrain_0_D10_ref.png" width="150" alt="Simple 합성, 치아만 바꿈"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D10_ref.png" width="150" alt="Realistic 합성 복합 외관 편집, 치아만 바꿈"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D10_gt.png" width="150" alt="정답 복합 외관 편집, 치아만 바꿈"> |  |
+| 잇몸만 바꿈 |  | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D01_ref.png" width="150" alt="Realistic 합성 복합 외관 편집, 잇몸만 바꿈"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D01_gt.png" width="150" alt="정답 복합 외관 편집, 잇몸만 바꿈"> |  |
+| 둘 다 바꿈 |  | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D11_ref.png" width="150" alt="Realistic 합성 복합 외관 편집, 둘 다 바꿈"> | <img src="../../docs/assets/meetings/20261227/csa/rstrain_3_D11_gt.png" width="150" alt="정답 복합 외관 편집, 둘 다 바꿈"> |  |
 
 **본문 사례의 전체 비교군**
 
